@@ -5,9 +5,11 @@
 //! con `cargo test`.
 
 pub mod ajustes;
+pub mod azar;
 pub mod modelos;
 
 pub use ajustes::{DistMode, EntryMode, Settings};
+pub use azar::{Azar, AzarSeguro};
 pub use modelos::{
     ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
 };
