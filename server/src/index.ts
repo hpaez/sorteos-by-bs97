@@ -4,8 +4,10 @@
  * Routes:
  * - GET  /health        → 200, to check a deployment.
  * - POST /oauth2/token  → Twitch's token endpoint with the client secret added.
+ * - POST /announce      → a message in a channel's chat as the bot.
  */
 import type { Env, Fetch } from "./env";
+import { handleAnnounce } from "./announce";
 import { error, handleToken } from "./token";
 
 export async function route(request: Request, env: Env, fetchFn: Fetch): Promise<Response> {
@@ -15,6 +17,8 @@ export async function route(request: Request, env: Env, fetchFn: Fetch): Promise
       return Response.json({ ok: true });
     case "/oauth2/token":
       return handleToken(request, env, fetchFn);
+    case "/announce":
+      return handleAnnounce(request, env, fetchFn);
     default:
       return error(404, "not found");
   }

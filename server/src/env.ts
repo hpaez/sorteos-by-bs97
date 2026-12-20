@@ -4,6 +4,8 @@ export interface Env {
   TWITCH_CLIENT_ID: string;
   /** Secret of the Twitch app; set with `wrangler secret put TWITCH_CLIENT_SECRET`. */
   TWITCH_CLIENT_SECRET: string;
+  /** Twitch user id of the Sorteos_by_BS97 bot account. */
+  BOT_USER_ID: string;
 }
 
 /** `fetch`, injectable so tests never reach Twitch. */
