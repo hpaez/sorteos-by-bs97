@@ -13,6 +13,7 @@ use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::chat::ChatRunner;
+use crate::demo::DemoRunner;
 use crate::participants::{self, Participants};
 use crate::round::{self, Round};
 use crate::sign_in::{SignIn, SignInCode};
@@ -193,7 +194,9 @@ pub async fn connect_chat(
     app: AppHandle,
     state: Shared<'_>,
     chat: State<'_, ChatRunner>,
+    demo: State<'_, DemoRunner>,
 ) -> Result<(), ()> {
+    demo.stop().await;
     let channel = state.channel();
     if !channel.is_empty() {
         chat.connect(app, &channel).await;
@@ -204,6 +207,18 @@ pub async fn connect_chat(
 #[tauri::command]
 pub async fn disconnect_chat(chat: State<'_, ChatRunner>) -> Result<(), ()> {
     chat.disconnect().await;
+    Ok(())
+}
+
+/// Leaves the real chat and lets made-up viewers chat for a while.
+#[tauri::command]
+pub async fn start_demo(
+    app: AppHandle,
+    chat: State<'_, ChatRunner>,
+    demo: State<'_, DemoRunner>,
+) -> Result<(), ()> {
+    chat.disconnect().await;
+    demo.start(app).await;
     Ok(())
 }
 

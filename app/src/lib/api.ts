@@ -125,6 +125,9 @@ export type ChatStatus =
 /** Starts reading the saved channel's chat (again, if it was already reading). */
 export const connectChat = (): Promise<void> => invoke<void>("connect_chat");
 
+/** Leaves the real chat and lets made-up viewers chat for a while, to try the app. */
+export const startDemo = (): Promise<void> => invoke<void>("start_demo");
+
 export const disconnectChat = (): Promise<void> => invoke<void>("disconnect_chat");
 
 export const onChatStatus = (handler: (status: ChatStatus) => void): Promise<UnlistenFn> =>

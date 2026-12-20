@@ -113,6 +113,15 @@
     gap: 1.25rem;
     align-items: start;
   }
+  /* Narrow windows: one column, the giveaway first. */
+  @media (max-width: 900px) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+    .columns > .stack:last-child {
+      order: -1;
+    }
+  }
   .stack {
     display: flex;
     flex-direction: column;

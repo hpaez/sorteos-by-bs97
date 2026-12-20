@@ -3,6 +3,7 @@
 
 mod chat;
 mod commands;
+mod demo;
 mod participants;
 mod round;
 mod sign_in;
@@ -11,6 +12,7 @@ mod state;
 use sorteo_storage::{JsonStore, KeyringVault};
 
 use crate::chat::ChatRunner;
+use crate::demo::DemoRunner;
 use crate::sign_in::SignIn;
 use crate::state::AppState;
 
@@ -31,6 +33,7 @@ pub fn run() {
         .manage(state)
         .manage(SignIn::for_app(vault))
         .manage(ChatRunner::default())
+        .manage(DemoRunner::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
@@ -48,6 +51,7 @@ pub fn run() {
             commands::history,
             commands::connect_chat,
             commands::disconnect_chat,
+            commands::start_demo,
             commands::participants,
             commands::add_manual,
             commands::remove_manual,

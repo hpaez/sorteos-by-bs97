@@ -11,6 +11,7 @@
     onParticipantsChanged,
     participants,
     removeManual,
+    startDemo,
     type ChatStatus,
     type ParticipantRow,
     type Participants,
@@ -25,6 +26,7 @@
   let notice = $state("");
   let error = $state("");
   /** The row whose menu is open, and where. */
+  let demo = $state(false);
   let menu = $state<{ row: ParticipantRow; x: number; y: number } | null>(null);
 
   const shown = $derived(
@@ -52,7 +54,13 @@
   };
 
   onMount(() => {
-    const stops = [onChatStatus((s) => (status = s)), onParticipantsChanged(refreshSoon)];
+    const stops = [
+      onChatStatus((s) => {
+        status = s;
+        if (s !== "off") demo = false;
+      }),
+      onParticipantsChanged(refreshSoon),
+    ];
     void refresh();
     void connectChat();
     return () => stops.forEach((stop) => void stop.then((f) => f()));
@@ -104,11 +112,18 @@
 <section>
   <div class="head">
     <h3>{$t("participants-title")}</h3>
-    <span class="status {status}">{$t(`chat-status-${status}`)}</span>
+    {#if demo}
+      <span class="status demo">{$t("demo-running")}</span>
+    {:else}
+      <span class="status {status}">{$t(`chat-status-${status}`)}</span>
+    {/if}
     {#if reading}
       <button onclick={() => disconnectChat()}>{$t("chat-disconnect")}</button>
     {:else}
       <button onclick={() => connectChat()}>{$t("chat-connect")}</button>
+      {#if !demo}
+        <button onclick={() => startDemo().then(() => (demo = true))}>{$t("demo-start")}</button>
+      {/if}
     {/if}
   </div>
   <p class="hint">{$t("participants-counters", { eligible: list.eligible, seen: list.seen, tickets: list.tickets })}</p>
@@ -190,6 +205,9 @@
   .status.connecting::before,
   .status.reconnecting::before {
     color: #ffb300;
+  }
+  .status.demo::before {
+    color: #bf94ff;
   }
   .status.channelNotFound::before,
   .status.refused::before {
