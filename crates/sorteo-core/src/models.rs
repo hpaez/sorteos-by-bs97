@@ -78,10 +78,23 @@ impl ChatMessage {
     }
 }
 
+/// What a prize is called. Unnamed prizes are numbered and the UI words them ("Prize 3", "Premio 3").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PrizeLabel {
+    Named(String),
+    Numbered(u32),
+}
+
+impl Default for PrizeLabel {
+    fn default() -> Self {
+        Self::Numbered(1)
+    }
+}
+
 /// One prize given to one person.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DrawResult {
-    pub prize: String,
+    pub prize: PrizeLabel,
     pub login: String,
     pub display: String,
     pub color: String,
