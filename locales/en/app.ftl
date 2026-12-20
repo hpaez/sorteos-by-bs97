@@ -31,6 +31,11 @@ response-late = Replied late
 response-no-response = No reply · you can reroll
 response-rerolled = (rerolled { $count })
 
+## Bot announcements in chat
+
+announce-keyword-open = 🎟️ Giveaway open! Type { $keyword } in chat to enter.
+announce-keyword-closed = ⏹️ Entries are closed. Good luck!
+
 ## Errors
 
 error-draw-in-progress = Wait for the current draw to finish.
@@ -49,3 +54,8 @@ error-store-corrupt = { $file } was damaged; it was kept as { $file }.corrupt an
 error-store-unwritable = Couldn't save { $file }. Your previous copy is intact.
 error-vault-unavailable = Windows Credential Manager is not available. Sign in again next time.
 error-vault-corrupt = The saved Twitch sign-in was damaged. Please sign in again.
+error-announce-signed-out = Sign in with Twitch so the bot can post in chat.
+error-announce-not-allowed = The bot can't post in this channel. Sign in as the streamer or a moderator and allow the bot.
+error-announce-dropped = Twitch held the bot's message: { $reason }
+error-announce-rate-limited = Too many announcements in a row; wait a minute.
+error-announce-unavailable = The bot can't be reached right now. The giveaway goes on without announcements.

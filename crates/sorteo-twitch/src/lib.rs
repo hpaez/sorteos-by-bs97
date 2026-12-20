@@ -7,10 +7,12 @@
 //! - [`eventsub`]: reading `EventSub` WebSocket messages (signed-in chat).
 //! - [`eventsub_chat`]: the live signed-in chat connection through `EventSub`.
 //! - [`helix`]: Twitch API calls (users, viewer list), retried once after a 401.
+//! - [`bot`]: the app's bot server: announcements as `Sorteos_by_BS97`.
 //! - [`backoff`]: how long to wait between reconnection attempts.
 
 pub mod auth;
 pub mod backoff;
+pub mod bot;
 pub mod chat;
 pub mod eventsub;
 pub mod eventsub_chat;

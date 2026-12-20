@@ -74,6 +74,8 @@ struct TwitchError {
 pub struct DeviceLogin {
     http: reqwest::Client,
     base: String,
+    /// Where tokens are requested: Twitch, or the bot server for a confidential app.
+    token_base: String,
     client_id: String,
 }
 
@@ -87,11 +89,21 @@ impl DeviceLogin {
     /// Same, against another server (tests).
     #[must_use]
     pub fn with_base(client_id: &str, base: &str) -> Self {
+        let base = base.trim_end_matches('/').to_owned();
         Self {
             http: reqwest::Client::new(),
-            base: base.trim_end_matches('/').to_owned(),
+            token_base: base.clone(),
+            base,
             client_id: client_id.to_owned(),
         }
+    }
+
+    /// Sends token requests (approval checks and renewals) through the app's bot server, which
+    /// adds the client secret a confidential app needs. Codes and validation still go to Twitch.
+    #[must_use]
+    pub fn via_server(mut self, server: &str) -> Self {
+        self.token_base = format!("{}/oauth2", server.trim_end_matches('/'));
+        self
     }
 
     /// Step 1: asks Twitch for a code to show.
@@ -149,7 +161,7 @@ impl DeviceLogin {
         ];
         let response = self
             .http
-            .post(format!("{}/token", self.base))
+            .post(format!("{}/token", self.token_base))
             .form(&form)
             .send()
             .await;
@@ -171,8 +183,7 @@ impl DeviceLogin {
         read(response).await
     }
 
-    /// Trades a refresh token for new tokens. Works without the client secret only for public
-    /// apps; a confidential app refreshes through the bot server instead.
+    /// Trades a refresh token for new tokens. A confidential app needs [`Self::via_server`].
     ///
     /// # Errors
     ///
@@ -185,7 +196,7 @@ impl DeviceLogin {
         ];
         let response = self
             .http
-            .post(format!("{}/token", self.base))
+            .post(format!("{}/token", self.token_base))
             .form(&form)
             .send()
             .await;

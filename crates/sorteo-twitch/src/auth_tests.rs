@@ -165,3 +165,30 @@ async fn refresh_sends_the_refresh_token() {
         ("new", "next")
     );
 }
+
+#[tokio::test]
+async fn via_server_sends_only_token_requests_to_the_bot_server() {
+    let twitch = MockServer::start().await;
+    let bot = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/device"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "device_code": "d", "user_code": "U", "verification_uri": "v",
+            "expires_in": 60, "interval": 1
+        })))
+        .expect(1)
+        .mount(&twitch)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/oauth2/token"))
+        .and(body_string_contains("refresh_token=old"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "new", "refresh_token": "next", "expires_in": 14000
+        })))
+        .expect(1)
+        .mount(&bot)
+        .await;
+    let login = DeviceLogin::with_base("cid", &twitch.uri()).via_server(&format!("{}/", bot.uri()));
+    login.start(&STREAMER_SCOPES).await.unwrap();
+    assert_eq!(login.refresh("old").await.unwrap().access_token, "new");
+}

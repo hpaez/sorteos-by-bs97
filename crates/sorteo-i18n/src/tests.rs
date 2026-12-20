@@ -145,3 +145,32 @@ fn every_domain_value_has_words_in_both_languages() {
         "Solo quedan 2 participantes que no han ganado; faltan para 3 premios."
     );
 }
+
+#[test]
+fn keyword_announcements_use_the_streamers_keyword() {
+    let es = Translator::new(Language::Es);
+    assert_eq!(
+        es.keyword_opened(" !rifa "),
+        "🎟️ ¡Sorteo abierto! Escribe !rifa en el chat para participar."
+    );
+    assert_eq!(es.keyword_closed(), "⏹️ Inscripciones cerradas. ¡Suerte!");
+    let en = Translator::new(Language::En);
+    assert_eq!(
+        en.keyword_opened("!raffle"),
+        "🎟️ Giveaway open! Type !raffle in chat to enter."
+    );
+}
+
+#[test]
+fn announce_errors_are_translated() {
+    let en = Translator::new(Language::En);
+    assert_eq!(
+        en.announce_error(&AnnounceError::Dropped("AutoMod".into())),
+        "Twitch held the bot's message: AutoMod"
+    );
+    let es = Translator::new(Language::Es);
+    assert!(
+        es.announce_error(&AnnounceError::NotAllowed)
+            .starts_with("El bot no puede")
+    );
+}
