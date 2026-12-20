@@ -11,6 +11,9 @@ pub enum ChatStatus {
     Reconnecting,
     /// Connected, but Twitch never confirmed the channel: the name is probably wrong.
     ChannelNotFound,
+    /// Twitch refused the signed-in reading (permission revoked or session ended): the app
+    /// falls back to the anonymous chat until the streamer signs in again.
+    Refused,
     /// Disconnected on purpose.
     Off,
 }
