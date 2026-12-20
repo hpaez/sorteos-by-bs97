@@ -1,26 +1,28 @@
 # Sorteos by BS97
 
-App de escritorio para Windows que lee el chat de Twitch y hace sorteos entre quienes participan.
-Esta es la versión 3, reescrita en Rust. Está en desarrollo y todavía no reemplaza a la versión 2.1 en C#.
+Desktop app for Windows that reads a Twitch chat and runs giveaways among the people taking part.
+This is version 3, rewritten in Rust. It is a work in progress and does not replace the 2.1 C# version yet.
+The app itself is available in English and Spanish.
 
-## Estructura
+## Layout
 
 ```
 crates/
-  sorteo-core/     Motor del sorteo: reglas, boletos, modos de reparto, re-sorteo (sin Twitch ni interfaz)
-.github/workflows/ Compilación y pruebas en Windows en cada PR
+  sorteo-core/      Giveaway engine: entry rules, tickets, prize modes, rerolls (no Twitch, no UI)
+.github/workflows/  Build and test on Windows for every pull request
 ```
 
-Irán llegando, un PR a la vez:
+Coming next, one pull request at a time:
 
-- `crates/sorteo-twitch/`: login con Twitch, lectura del chat y lista de quienes miran.
-- `crates/sorteo-guardado/`: ajustes e historial en `%AppData%\SorteosByBS97`, compatibles con la versión C#.
-- `server/`: Worker de Cloudflare que guarda el secreto de la app y publica los anuncios del bot `Sorteos_by_BS97`.
-- `app/`: la ventana, hecha con Tauri.
+- `crates/sorteo-twitch/`: Twitch sign-in, chat reader and viewer list.
+- `crates/sorteo-storage/`: settings and history in `%AppData%\SorteosByBS97`, compatible with the C# version.
+- `locales/`: user-facing text in English and Spanish ([Project Fluent](https://projectfluent.org) `.ftl` files).
+- `server/`: Cloudflare Worker that keeps the Twitch client secret and posts announcements as the `Sorteos_by_BS97` bot.
+- `app/`: the desktop window, built with Tauri.
 
-## Compilar
+## Build
 
-Requisitos: [Rust](https://rustup.rs) estable (en Windows, con Visual Studio Build Tools y «Desarrollo para el escritorio con C++»).
+Requires stable [Rust](https://rustup.rs) (on Windows, with Visual Studio Build Tools and "Desktop development with C++").
 
 ```
 cargo test --workspace
@@ -28,8 +30,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 ```
 
-## Reglas del proyecto
+## Project rules
 
-- Cada PR tiene como máximo 500 líneas de código y pruebas añadidas o cambiadas, y compila por sí solo.
-- El client secret de Twitch nunca entra al repo: vive solo en el Worker de Cloudflare.
-- La versión C# 2.1 queda fuera del repo, solo como referencia.
+- Code, comments, commits, pull requests and docs are written in English.
+- Every user-facing string lives in `locales/` in both English and Spanish; the code never hardcodes UI text.
+- Each pull request adds or changes at most 500 lines of code and tests, and builds on its own.
+- The Twitch client secret never enters this repository: it lives only in the Cloudflare Worker.
+- The 2.1 C# version stays outside this repository, as a reference only.
