@@ -1,0 +1,19 @@
+# Tool versions for the window. `mise install` inside app/ sets them up.
+[tools]
+node = "26"  # Active LTS; always use an LTS line
+
+[tasks.install]
+description = "Install dependencies exactly as locked"
+run = "npm ci"
+
+[tasks.check]
+description = "Type check the Svelte and TypeScript code"
+run = "npm run check"
+
+[tasks.dev]
+description = "Open the app with live reload"
+run = "npm run tauri dev"
+
+[tasks.build]
+description = "Build the window's files (needed before cargo builds the app)"
+run = "npm run build"

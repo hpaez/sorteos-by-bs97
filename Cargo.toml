@@ -1,11 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/i18n", "crates/storage", "crates/twitch"]
+members = ["app/src-tauri", "crates/core", "crates/i18n", "crates/storage", "crates/twitch"]
 
 [workspace.package]
 version = "3.0.0-dev"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.92"
 authors = ["Hugo Páez"]
 publish = false
 

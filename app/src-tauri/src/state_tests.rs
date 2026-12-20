@@ -1,0 +1,107 @@
+use std::sync::Mutex;
+
+use sorteo_core::models::{HistoryEntry, ManualUser};
+use sorteo_core::storage::{Document, Loaded, SavedState, StoreErrorKind};
+
+use super::*;
+
+/// Keeps the last saved settings; can be told to fail.
+#[derive(Default)]
+struct MemoryStore {
+    start: Settings,
+    saved: Mutex<Option<Settings>>,
+    broken: bool,
+    load_errors: Vec<StoreError>,
+}
+
+impl Store for MemoryStore {
+    fn load(&self) -> Loaded {
+        Loaded {
+            state: SavedState {
+                settings: self.start.clone(),
+                ..SavedState::default()
+            },
+            errors: self.load_errors.clone(),
+        }
+    }
+    fn save_settings(&self, settings: &Settings) -> Result<(), StoreError> {
+        if self.broken {
+            return Err(StoreError {
+                document: Document::Settings,
+                kind: StoreErrorKind::Unwritable,
+            });
+        }
+        *self.saved.lock().unwrap() = Some(settings.clone());
+        Ok(())
+    }
+    fn save_blacklist(&self, _: &[String]) -> Result<(), StoreError> {
+        Ok(())
+    }
+    fn save_manual(&self, _: &[ManualUser]) -> Result<(), StoreError> {
+        Ok(())
+    }
+    fn save_history(&self, _: &[HistoryEntry]) -> Result<(), StoreError> {
+        Ok(())
+    }
+}
+
+#[test]
+fn follows_windows_until_the_streamer_chooses() {
+    let state = AppState::load(MemoryStore::default(), Some("es-CL".into()));
+    assert_eq!(state.chosen_language(), None);
+    assert_eq!(state.language(), Language::Es);
+}
+
+#[test]
+fn a_saved_choice_wins_over_windows() {
+    let store = MemoryStore {
+        start: Settings {
+            language: Some(Language::En),
+            ..Settings::default()
+        },
+        ..MemoryStore::default()
+    };
+    let state = AppState::load(store, Some("es-CL".into()));
+    assert_eq!(state.language(), Language::En);
+}
+
+#[test]
+fn choosing_saves_and_returns_the_language_in_use() {
+    let state = AppState::load(MemoryStore::default(), Some("es-CL".into()));
+    assert_eq!(state.set_language(Some(Language::En)), Ok(Language::En));
+    let saved = state.store.saved.lock().unwrap().clone().unwrap();
+    assert_eq!(saved.language, Some(Language::En));
+
+    assert_eq!(state.set_language(None), Ok(Language::Es));
+}
+
+#[test]
+fn a_failed_save_still_applies_for_this_run() {
+    let store = MemoryStore {
+        broken: true,
+        ..MemoryStore::default()
+    };
+    let state = AppState::load(store, None);
+    assert!(state.set_language(Some(Language::Es)).is_err());
+    assert_eq!(state.language(), Language::Es);
+}
+
+#[test]
+fn load_problems_are_kept_to_show() {
+    let problem = StoreError {
+        document: Document::History,
+        kind: StoreErrorKind::Corrupt,
+    };
+    let store = MemoryStore {
+        load_errors: vec![problem],
+        ..MemoryStore::default()
+    };
+    let state = AppState::load(store, None);
+    assert_eq!(state.load_errors(), [problem]);
+    assert!(
+        state
+            .translator()
+            .store_error(problem)
+            .contains("history.json")
+    );
+}

@@ -7,6 +7,7 @@ The app itself is available in English and Spanish.
 ## Layout
 
 ```
+app/                The window: Svelte + TypeScript in src/, the Tauri app crate in src-tauri/
 crates/
   core/             Giveaway engine: entry rules, tickets, prize modes, rerolls (no Twitch, no UI)
   i18n/             User-facing text in English and Spanish, from locales/{en,es}/app.ftl (Project Fluent)
@@ -16,16 +17,19 @@ server/            Cloudflare Worker that keeps the Twitch client secret (see se
 .github/workflows/  Build and test on Windows (Rust) and Linux (Worker) for every pull request
 ```
 
-Coming next, one pull request at a time:
-
-- `server/`: announcements as the `Sorteos_by_BS97` bot.
-- `app/`: the desktop window, built with Tauri.
+The window's screens come next, one pull request at a time.
 
 ## Build
 
-Requires stable [Rust](https://rustup.rs) (on Windows, with Visual Studio Build Tools and "Desktop development with C++").
+Requires stable [Rust](https://rustup.rs) (on Windows, with Visual Studio Build Tools and "Desktop development with C++")
+and [mise](https://mise.jdx.dev), which installs the pinned Node.js LTS. WebView2 already ships with Windows 10 and 11.
 
 ```
+cd app
+mise install && mise run install
+mise run dev       # opens the app with live reload
+mise run build     # builds the window; needed once before the cargo commands below
+cd ..
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all

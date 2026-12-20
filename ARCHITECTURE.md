@@ -22,7 +22,7 @@ implements a port. Dependencies only point inwards.
 | `sorteo-storage` | Adapter | JSON files in `%AppData%\SorteosByBS97`, token in Windows Credential Manager | `sorteo-core` |
 | `sorteo-twitch` | Adapter | Device code sign-in, token refresh, EventSub and anonymous IRC chat, Helix calls | `sorteo-core` |
 | `sorteo-i18n` | Adapter | Loads `locales/{en,es}/*.ftl` and formats user-facing text | `sorteo-core` |
-| `app` | Composition root and UI | Wires adapters into the engine, exposes Tauri commands, renders the window | everything above |
+| `sorteo-app` (`app/src-tauri`) | Composition root | Wires adapters into the engine and exposes Tauri commands and events; the window (`app/src`, Svelte) calls them through `src/lib/api.ts` and reads its labels from the same `locales/` files | everything above |
 | `server/` | Separate deployable | Keeps the client secret, refreshes tokens, posts bot announcements | Twitch only |
 
 Each crate lives in `crates/<name>` without the prefix (`crates/core` holds `sorteo-core`). The package

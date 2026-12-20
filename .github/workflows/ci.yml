@@ -18,6 +18,15 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: app
+      - name: Window (install, type check, build)
+        working-directory: app
+        run: |
+          mise run install
+          mise run check
+          mise run build
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
