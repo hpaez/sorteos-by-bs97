@@ -88,7 +88,7 @@ fn simple_modes() {
         ..Settings::default()
     };
     assert!((win_chances(&chaos, &w)[1] - 0.36).abs() < 1e-12);
-    assert!(win_chances(&single, &[]).is_empty());
+    assert_eq!(win_chances(&single, &[]), Vec::<f64>::new());
 }
 
 #[test]
