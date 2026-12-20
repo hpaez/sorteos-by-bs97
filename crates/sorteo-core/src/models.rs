@@ -9,6 +9,10 @@ pub type Millis = i64;
 
 /// Someone seen in chat, on Twitch's viewer list, or added by hand.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each flag is an independent fact Twitch reports about the user"
+)]
 pub struct ChatUser {
     /// Lowercase user name (unique).
     pub login: String,
@@ -35,6 +39,7 @@ pub struct ChatUser {
 }
 
 impl ChatUser {
+    #[must_use]
     pub fn new(login: &str, display: &str) -> Self {
         Self {
             login: login.to_owned(),
@@ -67,6 +72,7 @@ pub struct ChatMessage {
 }
 
 impl ChatMessage {
+    #[must_use]
     pub fn has_badge(&self, badge: &str) -> bool {
         self.badges.contains(badge)
     }
