@@ -10,6 +10,7 @@ use crate::clock::Clock;
 use crate::models::{ChatMessage, ChatUser, DrawResult, HistoryEntry, Millis};
 use crate::modes::{DrawError, Entrant, Outcome};
 use crate::random::RandomSource;
+use crate::reroll::RerollError;
 use crate::rules::{self, EntryContext, Ineligible};
 use crate::settings::Settings;
 use crate::tickets;
@@ -42,6 +43,14 @@ pub enum CommandError {
     EntriesNotOpen,
     NoDrawPending,
     NoEligibleEntrants,
+    /// A reroll found nobody to give the prize to.
+    Reroll(RerollError),
+}
+
+impl From<RerollError> for CommandError {
+    fn from(e: RerollError) -> Self {
+        Self::Reroll(e)
+    }
 }
 
 impl From<DrawError> for CommandError {

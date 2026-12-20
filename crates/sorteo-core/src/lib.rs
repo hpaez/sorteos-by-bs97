@@ -9,6 +9,7 @@ pub mod giveaway;
 pub mod models;
 pub mod modes;
 pub mod random;
+pub mod reroll;
 pub mod rules;
 pub mod settings;
 pub mod tickets;
