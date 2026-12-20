@@ -4,6 +4,14 @@
 //! y órdenes del streamer, y decide quién participa y quién gana. Así se prueba sola
 //! con `cargo test`.
 
+pub mod ajustes;
+pub mod modelos;
+
+pub use ajustes::{DistMode, EntryMode, Settings};
+pub use modelos::{
+    ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
+};
+
 /// Versión de la app, tomada de `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
