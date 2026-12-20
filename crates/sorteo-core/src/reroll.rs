@@ -101,10 +101,10 @@ fn even<'a>(
     let mut counts: HashMap<&str, usize> =
         pool.iter().map(|e| (e.user.login.as_str(), 0)).collect();
     for (i, r) in results.iter().enumerate() {
-        if !held.contains(&i) {
-            if let Some(c) = counts.get_mut(r.login.as_str()) {
-                *c += 1;
-            }
+        if !held.contains(&i)
+            && let Some(c) = counts.get_mut(r.login.as_str())
+        {
+            *c += 1;
         }
     }
     let chance = (to_f64(results.len()) / to_f64(pool.len())).min(1.0);

@@ -5,7 +5,7 @@ members = ["crates/sorteo-core", "crates/sorteo-storage"]
 [workspace.package]
 version = "3.0.0-dev"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 authors = ["Hugo Páez"]
 publish = false
 
