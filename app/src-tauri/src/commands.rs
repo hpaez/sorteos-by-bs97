@@ -5,6 +5,7 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use serde::Serialize;
+use sorteo_core::models::HistoryEntry;
 use sorteo_core::settings::{Language, Settings};
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
@@ -136,4 +137,47 @@ pub fn save_giveaway_settings(state: Shared<'_>, settings: Settings) -> Result<S
     state
         .save_giveaway_settings(settings)
         .map_err(|e| state.translator().store_error(e))
+}
+
+#[tauri::command]
+pub fn blacklist(state: Shared<'_>) -> Vec<String> {
+    state.blacklist()
+}
+
+/// Blocks the typed names; returns the ones that aren't valid Twitch logins.
+///
+/// # Errors
+///
+/// The blacklist file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn block(state: Shared<'_>, names: &str) -> Result<Vec<String>, String> {
+    state
+        .block(names)
+        .map_err(|e| state.translator().store_error(e))
+}
+
+/// # Errors
+///
+/// The blacklist file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn unblock(state: Shared<'_>, names: Vec<String>) -> Result<(), String> {
+    state
+        .unblock(&names)
+        .map_err(|e| state.translator().store_error(e))
+}
+
+/// # Errors
+///
+/// The blacklist file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn restore_bots(state: Shared<'_>) -> Result<(), String> {
+    state
+        .restore_bots()
+        .map_err(|e| state.translator().store_error(e))
+}
+
+/// Past giveaways, newest first (same JSON as `history.json`).
+#[tauri::command]
+pub fn history(state: Shared<'_>) -> Vec<HistoryEntry> {
+    state.history()
 }
