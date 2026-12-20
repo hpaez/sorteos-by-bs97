@@ -1,0 +1,42 @@
+name: Release
+
+# Pushing a tag such as v3.0.0 builds the Windows installers and opens a draft GitHub release
+# with them. Publish the draft by hand once it has been tried.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    name: Windows installers
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the workspace version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the workspace version $version"
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: app
+      - name: Window dependencies
+        working-directory: app
+        run: mise run install
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: Sorteos by BS97 ${{ github.ref_name }}
+          releaseBody: See CHANGELOG.md for what changed. Download the .msi in your language (en-US or es-ES).
+          releaseDraft: true

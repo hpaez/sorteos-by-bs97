@@ -40,6 +40,9 @@ into `target/release/bundle/msi/`. Windows Installer only accepts numeric versio
 must be a release one (`3.0.0`, not `3.0.0-dev`). The installer fetches WebView2 if a PC lacks it, and its
 upgrade code is fixed in `tauri.conf.json` so new versions replace old ones instead of installing twice.
 
+To release, set the version in the root `Cargo.toml`, merge, and push a matching tag (`git tag v3.0.0 && git push
+origin v3.0.0`). The Release workflow builds both installers and opens a draft GitHub release with them.
+
 ## Project rules
 
 - Code, comments, commits, pull requests and docs are written in English.
