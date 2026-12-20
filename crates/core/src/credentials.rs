@@ -52,6 +52,17 @@ pub enum VaultError {
     Corrupt,
 }
 
+/// Why signing in with Twitch didn't finish.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignInError {
+    /// Twitch or the bot server couldn't be reached.
+    Network,
+    /// The code expired, or the streamer declined, before approving.
+    Expired,
+    /// Twitch refused or answered something unexpected.
+    Failed,
+}
+
 /// Port: secure storage for one set of [`Credentials`].
 pub trait CredentialVault {
     /// The saved sign-in, if any.

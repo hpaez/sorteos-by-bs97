@@ -6,15 +6,17 @@
 
 use serde::Serialize;
 use sorteo_core::settings::Language;
-use sorteo_storage::JsonStore;
+use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
+use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
 
 /// Event sent to the window when the language in use changes.
 pub const LANGUAGE_CHANGED: &str = "language-changed";
 
 type Shared<'a> = State<'a, AppState<JsonStore>>;
+type Twitch<'a> = State<'a, SignIn<KeyringVault>>;
 
 /// What the window needs at start-up.
 #[derive(Debug, Serialize)]
@@ -23,6 +25,8 @@ pub struct AppInfo {
     version: &'static str,
     language: Language,
     language_chosen: bool,
+    /// Empty on first run: the window shows the setup assistant.
+    channel: String,
     load_errors: Vec<String>,
 }
 
@@ -33,6 +37,7 @@ pub fn app_info(state: Shared<'_>) -> AppInfo {
         version: sorteo_core::VERSION,
         language: state.language(),
         language_chosen: state.chosen_language().is_some(),
+        channel: state.channel(),
         load_errors: state
             .load_errors()
             .iter()
@@ -58,4 +63,59 @@ pub fn set_language(
     // Only fails if no window listens, which is harmless.
     let _ = app.emit(LANGUAGE_CHANGED, in_use);
     Ok(in_use)
+}
+
+/// Saves the channel to read; returns it normalized.
+///
+/// # Errors
+///
+/// The settings file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn set_channel(state: Shared<'_>, channel: &str) -> Result<String, String> {
+    state
+        .set_channel(channel)
+        .map_err(|e| state.translator().store_error(e))
+}
+
+/// The signed-in streamer's login, or `None`.
+#[tauri::command]
+pub async fn signed_in_user(twitch: Twitch<'_>) -> Result<Option<String>, ()> {
+    Ok(twitch.user().await)
+}
+
+/// Step 1 of signing in: the code to type at twitch.tv/activate.
+///
+/// # Errors
+///
+/// Twitch couldn't be reached or refused; the message is translated.
+#[tauri::command]
+pub async fn sign_in_start(state: Shared<'_>, twitch: Twitch<'_>) -> Result<SignInCode, String> {
+    twitch
+        .start()
+        .await
+        .map_err(|e| state.translator().sign_in_error(e))
+}
+
+/// Step 2: waits for the approval, keeps the session, and adopts the streamer's channel if
+/// none was set. Returns the streamer's login.
+///
+/// # Errors
+///
+/// The code expired or Twitch refused; the message is translated.
+#[tauri::command]
+pub async fn sign_in_finish(state: Shared<'_>, twitch: Twitch<'_>) -> Result<String, String> {
+    let login = twitch
+        .finish()
+        .await
+        .map_err(|e| state.translator().sign_in_error(e))?;
+    state
+        .adopt_channel(&login)
+        .map_err(|e| state.translator().store_error(e))?;
+    Ok(login)
+}
+
+#[tauri::command]
+pub async fn sign_out(twitch: Twitch<'_>) -> Result<(), ()> {
+    twitch.sign_out().await;
+    Ok(())
 }
