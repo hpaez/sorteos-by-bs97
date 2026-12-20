@@ -15,6 +15,10 @@ sorteo-core = { path = "../sorteo-core" }
 tokio = { version = "1.54", features = ["rt", "sync", "time", "macros"] }
 tokio-tungstenite = { version = "0.30", features = ["native-tls"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "form"] }
+serde.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
-tokio = { version = "1.54", features = ["rt", "macros", "net", "time"] }
+tokio = { version = "1.54", features = ["rt", "macros", "net", "time", "test-util"] }
+wiremock = "0.6"
