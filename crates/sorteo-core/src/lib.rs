@@ -6,6 +6,7 @@
 
 pub mod clock;
 pub mod models;
+pub mod modes;
 pub mod random;
 pub mod rules;
 pub mod settings;
