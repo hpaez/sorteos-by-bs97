@@ -1,6 +1,7 @@
 //! Composition root: builds the adapters, hands them to the engine, and serves the window.
 //! Nothing below this crate knows about Tauri.
 
+mod chat;
 mod commands;
 mod participants;
 mod sign_in;
@@ -8,6 +9,7 @@ mod state;
 
 use sorteo_storage::{JsonStore, KeyringVault};
 
+use crate::chat::ChatRunner;
 use crate::sign_in::SignIn;
 use crate::state::AppState;
 
@@ -27,6 +29,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(state)
         .manage(SignIn::for_app(vault))
+        .manage(ChatRunner::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
@@ -42,9 +45,12 @@ pub fn run() {
             commands::unblock,
             commands::restore_bots,
             commands::history,
+            commands::connect_chat,
+            commands::disconnect_chat,
             commands::participants,
             commands::add_manual,
-            commands::remove_manual
+            commands::remove_manual,
+            commands::clear_chat
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");
