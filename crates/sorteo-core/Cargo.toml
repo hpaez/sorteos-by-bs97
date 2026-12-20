@@ -1,6 +1,6 @@
 [package]
 name = "sorteo-core"
-description = "Motor del sorteo: reglas, boletos, modos de reparto y re-sorteo. No depende de Twitch ni de la interfaz."
+description = "Giveaway engine: entry rules, tickets, prize modes and rerolls. Independent of Twitch and the UI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

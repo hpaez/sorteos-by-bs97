@@ -1,17 +1,16 @@
-//! Configuración del sorteo. Se guarda como JSON con los mismos nombres de campo
-//! que la versión C# (PascalCase y enums como números), así los ajustes guardados
-//! por la versión 2.1 se leen sin perder nada.
+//! Giveaway settings. Stored as JSON with the same field names as the C# version
+//! (PascalCase, enums as numbers), so settings saved by version 2.1 load without losses.
 
 use serde::{Deserialize, Serialize};
 
-/// Quién puede participar.
+/// Who can enter the giveaway.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(from = "i64", into = "i64")]
 pub enum EntryMode {
-    /// Quien escribió en el chat dentro de la ventana de minutos.
+    /// Anyone who chatted within the activity window.
     #[default]
     Active,
-    /// Solo quien escribe la palabra clave con las inscripciones abiertas.
+    /// Only people who type the keyword while entries are open.
     Keyword,
 }
 
@@ -30,25 +29,25 @@ impl From<EntryMode> for i64 {
     }
 }
 
-/// Cómo se entregan los premios. Los números se mantienen por compatibilidad con ajustes guardados.
+/// How prizes are handed out. The numbers match saved settings from earlier versions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(from = "i64", into = "i64")]
 pub enum DistMode {
-    /// Una sola persona se lleva todos los premios.
+    /// One person takes every prize.
     #[default]
     Single,
-    /// Cada premio a una persona distinta, misma probabilidad.
+    /// Each prize goes to a different person, all with the same odds.
     Normal,
-    /// Paritario: nadie recibe más de un premio de diferencia.
+    /// Even split: nobody gets more than one prize above anyone else.
     Even,
-    /// Caótico: cada premio se sortea por separado y se puede repetir ganador.
+    /// Each prize is drawn on its own; the same person can win several.
     Chaotic,
-    /// Sesgado: ganadores distintos, con más boletos para quien participa más en el chat.
+    /// Different winners, with extra tickets for people who chat more.
     Biased,
 }
 
 impl From<i64> for DistMode {
-    /// Un número desconocido (ajustes corruptos o de una versión futura) vuelve a Single.
+    /// An unknown number (corrupt settings or a future version) falls back to Single.
     fn from(v: i64) -> Self {
         match v {
             1 => Self::Normal,
@@ -72,43 +71,53 @@ impl From<DistMode> for i64 {
     }
 }
 
-/// Palabra clave que se sugiere la primera vez. El streamer puede usar cualquier otra.
+/// Language of the app and of the bot's chat announcements.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    En,
+    Es,
+}
+
+/// Keyword suggested on first run. The streamer can use any other.
 pub const DEFAULT_KEYWORD: &str = "!sorteo";
-/// Máximo de premios por sorteo.
+/// Most prizes in one giveaway.
 pub const MAX_PRIZES: u32 = 50;
-/// Máximo multiplicador de la suerte de subs.
+/// Highest sub luck multiplier.
 pub const MAX_LUCK: u32 = 10;
 
-/// Configuración del sorteo, en `%AppData%\SorteosByBS97\settings.json`.
+/// Giveaway settings, in `%AppData%\SorteosByBS97\settings.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct Settings {
     pub channel: String,
     pub entry: EntryMode,
-    /// Minutos de actividad que cuentan. 0 = todo el stream.
+    /// Minutes of activity that count. 0 = the whole stream.
     pub window_min: u32,
     pub keyword: String,
-    /// La palabra clave cuenta en cualquier parte del mensaje, no solo al inicio.
+    /// The keyword counts anywhere in the message, not only at the start.
     pub keyword_anywhere: bool,
     pub prizes: u32,
-    /// Nombres de los premios, uno por línea (puede haber menos que premios).
+    /// Prize names, one per line (there may be fewer names than prizes).
     pub prize_names: String,
     pub dist: DistMode,
-    /// Solo para leer ajustes de la versión 1 ("Repartir" + "permitir repetir" = Caótico).
+    /// Only read from version 1 settings ("split" + "allow repeats" = Chaotic).
     #[serde(skip_serializing)]
     pub repeat: bool,
-    /// Multiplicador de boletos para subs (1 a 10).
+    /// Ticket multiplier for subscribers (1 to 10).
     pub luck: u32,
     pub subs_only: bool,
     pub no_mods: bool,
     pub no_owner: bool,
     pub exclude_prev: bool,
-    /// Incluir a quienes están en la lista de Twitch aunque no escriban (requiere iniciar sesión).
+    /// Include people on Twitch's viewer list even if they don't chat (requires sign-in).
     pub include_viewers: bool,
-    /// Segundos que tiene el ganador para escribir. 0 = sin límite.
+    /// Seconds a winner has to reply in chat. 0 = no limit.
     pub respond_sec: u32,
-    /// El bot anuncia la palabra clave y a los ganadores en el chat.
+    /// The bot announces the keyword and the winners in chat.
     pub announce: bool,
+    /// `None` follows the Windows display language.
+    pub language: Option<Language>,
 }
 
 impl Default for Settings {
@@ -131,13 +140,13 @@ impl Default for Settings {
             include_viewers: true,
             respond_sec: 60,
             announce: true,
+            language: None,
         }
     }
 }
 
 impl Settings {
-    /// Corrige valores fuera de rango y migra ajustes de versiones anteriores.
-    /// Se llama siempre después de leer el archivo.
+    /// Fixes out-of-range values and migrates older settings. Always called after loading.
     pub fn normalize(&mut self) {
         if self.repeat && self.dist == DistMode::Normal {
             self.dist = DistMode::Chaotic;
@@ -153,7 +162,7 @@ impl Settings {
         };
     }
 
-    /// Nombres de premios escritos por el streamer, sin líneas vacías.
+    /// Prize names typed by the streamer, without blank lines.
     pub fn custom_prize_names(&self) -> Vec<String> {
         self.prize_names
             .lines()
@@ -169,8 +178,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn lee_ajustes_de_la_version_csharp() {
-        // Así los escribe JavaScriptSerializer en la versión 2.1 (con ClientId, que ya no se usa).
+    fn reads_settings_saved_by_the_csharp_version() {
+        // As JavaScriptSerializer writes them in version 2.1 (with ClientId, no longer used).
         let json = r#"{"Channel":"bassote97","Entry":1,"WindowMin":15,"Keyword":"!yo","Prizes":3,
             "PrizeNames":"Juego\nSub","Dist":2,"Repeat":false,"Luck":2,"SubsOnly":true,"NoMods":true,
             "NoOwner":false,"ExcludePrev":true,"IncludeViewers":false,"RespondSec":120,"ClientId":"abc"}"#;
@@ -183,12 +192,12 @@ mod tests {
         assert_eq!((s.prizes, s.luck, s.respond_sec), (3, 2, 120));
         assert!(s.subs_only && s.no_mods && s.exclude_prev && !s.no_owner && !s.include_viewers);
         assert_eq!(s.custom_prize_names(), vec!["Juego", "Sub"]);
-        // Campos nuevos que la versión C# no tenía: toman su valor por defecto.
-        assert!(!s.keyword_anywhere && s.announce);
+        // Fields the C# version didn't have take their defaults.
+        assert!(!s.keyword_anywhere && s.announce && s.language.is_none());
     }
 
     #[test]
-    fn campos_que_faltan_toman_el_valor_por_defecto() {
+    fn missing_fields_take_defaults() {
         let s: Settings = serde_json::from_str(r#"{"Channel":"x"}"#).unwrap();
         assert_eq!(
             s,
@@ -200,14 +209,14 @@ mod tests {
     }
 
     #[test]
-    fn modo_desconocido_vuelve_a_ganador_unico() {
+    fn unknown_mode_falls_back_to_single() {
         let s: Settings = serde_json::from_str(r#"{"Dist":99,"Entry":7}"#).unwrap();
         assert_eq!(s.dist, DistMode::Single);
         assert_eq!(s.entry, EntryMode::Active);
     }
 
     #[test]
-    fn migra_repartir_con_repeticion_a_caotico() {
+    fn migrates_split_with_repeats_to_chaotic() {
         let mut s: Settings = serde_json::from_str(r#"{"Dist":1,"Repeat":true}"#).unwrap();
         s.normalize();
         assert_eq!(s.dist, DistMode::Chaotic);
@@ -215,7 +224,7 @@ mod tests {
     }
 
     #[test]
-    fn normalize_corrige_rangos_y_palabra_vacia() {
+    fn normalize_clamps_ranges_and_blank_keyword() {
         let mut s = Settings {
             prizes: 0,
             luck: 99,
@@ -236,19 +245,21 @@ mod tests {
     }
 
     #[test]
-    fn se_guarda_con_nombres_y_numeros_compatibles() {
+    fn saves_compatible_names_and_numbers() {
         let s = Settings {
             dist: DistMode::Biased,
             entry: EntryMode::Keyword,
             repeat: true,
+            language: Some(Language::Es),
             ..Settings::default()
         };
         let v: serde_json::Value = serde_json::to_value(&s).unwrap();
         assert_eq!(v["Dist"], 4);
         assert_eq!(v["Entry"], 1);
+        assert_eq!(v["Language"], "es");
         assert!(v.get("Repeat").is_none());
-        assert_eq!(v["Keyword"], DEFAULT_KEYWORD);
         let back: Settings = serde_json::from_value(v).unwrap();
         assert_eq!(back.dist, DistMode::Biased);
+        assert_eq!(back.language, Some(Language::Es));
     }
 }

@@ -1,27 +1,27 @@
-//! Datos con los que trabaja el motor: personas del chat, mensajes, resultados e historial.
+//! Data the engine works with: chat users, messages, results and history.
 
 use std::collections::{BTreeSet, HashSet};
 
 use serde::{Deserialize, Serialize};
 
-/// Milisegundos desde 1970 (UTC).
+/// Milliseconds since the Unix epoch (UTC).
 pub type Millis = i64;
 
-/// Una persona vista en el chat, en la lista de Twitch o agregada a mano.
+/// Someone seen in chat, on Twitch's viewer list, or added by hand.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChatUser {
-    /// Nombre de usuario en minúsculas (único).
+    /// Lowercase user name (unique).
     pub login: String,
-    /// Nombre como se muestra, con mayúsculas.
+    /// Name as shown, with capitals.
     pub display: String,
-    /// Color del nombre en el chat, `#rrggbb` o vacío.
+    /// Chat name colour, `#rrggbb` or empty.
     pub color: String,
     pub last_seen: Millis,
-    /// Último mensaje con las inscripciones abiertas.
+    /// Last message sent while entries were open.
     pub active_at: Millis,
-    /// Primer mensaje con la palabra clave en la ronda actual.
+    /// First message with the keyword in the current round.
     pub keyword_at: Millis,
-    /// Última vez que apareció en la lista oficial de Twitch.
+    /// Last time they appeared on Twitch's viewer list.
     pub viewer_at: Millis,
     pub msgs: u32,
     pub sub: bool,
@@ -30,7 +30,7 @@ pub struct ChatUser {
     pub owner: bool,
     pub manual: bool,
     pub banned: bool,
-    /// Minutos (desde 1970) en que escribió con las inscripciones abiertas. Base del modo Sesgado.
+    /// Minutes (since the epoch) in which they chatted while entries were open. Drives Biased mode.
     pub minutes: BTreeSet<i64>,
 }
 
@@ -48,21 +48,21 @@ impl ChatUser {
     }
 }
 
-/// Un mensaje del chat, ya leído del protocolo de Twitch.
+/// A chat message, already parsed from Twitch's protocol.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChatMessage {
     pub login: String,
     pub display: String,
     pub color: String,
-    /// Insignias sin versión: `subscriber`, `moderator`, `vip`, `broadcaster`, `founder`…
+    /// Badge names without version: `subscriber`, `moderator`, `vip`, `broadcaster`, `founder`…
     pub badges: HashSet<String>,
     pub sub_tag: bool,
     pub mod_tag: bool,
     pub text: String,
-    /// Hora en que llegó a este PC. Es la que usa el motor para todo, porque se compara con
-    /// el mismo reloj que marca el sorteo; mezclarla con la hora de Twitch causaba el bug 2.
+    /// When it reached this PC. The engine uses this for everything, because it is compared
+    /// against the same clock that stamps the draw. Mixing in Twitch's clock caused bug 2.
     pub received_at: Millis,
-    /// Hora que puso Twitch (`tmi-sent-ts`). Solo informativa; 0 si no vino.
+    /// Twitch's own timestamp (`tmi-sent-ts`). Informational only; 0 if missing.
     pub sent_at: Millis,
 }
 
@@ -72,26 +72,26 @@ impl ChatMessage {
     }
 }
 
-/// Un premio entregado a una persona.
+/// One prize given to one person.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DrawResult {
     pub prize: String,
     pub login: String,
     pub display: String,
     pub color: String,
-    /// Probabilidad que tenía de ganar este premio (0 a 1).
+    /// Odds this person had of winning this prize (0 to 1).
     pub chance: f64,
-    /// Cuándo se mostró el resultado (0 = todavía no).
+    /// When the result was revealed (0 = not yet).
     pub at: Millis,
-    /// Primer mensaje del ganador después de `at` (0 = no ha respondido).
+    /// Winner's first message after `at` (0 = no reply yet).
     pub responded_at: Millis,
-    /// Últimos mensajes del ganador (máximo 5).
+    /// Winner's latest messages (at most 5).
     pub chat: Vec<String>,
-    /// Ganadores anteriores de este premio, reemplazados por re-sorteo.
+    /// Earlier winners of this prize, replaced by a reroll.
     pub excluded: Vec<String>,
 }
 
-/// Premio guardado en el historial. Mismos nombres que la versión C#.
+/// A prize stored in the history. Same field names as the C# version.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HistoryItem {
@@ -99,7 +99,7 @@ pub struct HistoryItem {
     pub display: String,
 }
 
-/// Un sorteo terminado, en `history.json`.
+/// A finished giveaway, in `history.json`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HistoryEntry {
@@ -108,7 +108,7 @@ pub struct HistoryEntry {
     pub items: Vec<HistoryItem>,
 }
 
-/// Persona agregada a mano, en `manual.json`.
+/// Someone added by hand, in `manual.json`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct ManualUser {
@@ -121,13 +121,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn display_vacio_usa_el_login() {
+    fn empty_display_falls_back_to_login() {
         assert_eq!(ChatUser::new("ana", "").display, "ana");
         assert_eq!(ChatUser::new("ana", "Ana").display, "Ana");
     }
 
     #[test]
-    fn historial_compatible_con_la_version_csharp() {
+    fn history_is_compatible_with_the_csharp_version() {
         let json = r#"[{"At":1797656749000,"Channel":"bassote97","Items":[{"Prize":"Juego","Display":"Ana"}]}]"#;
         let h: Vec<HistoryEntry> = serde_json::from_str(json).unwrap();
         assert_eq!(h[0].channel, "bassote97");
@@ -142,7 +142,7 @@ mod tests {
     }
 
     #[test]
-    fn agregados_a_mano_compatibles() {
+    fn manual_users_are_compatible() {
         let m: Vec<ManualUser> =
             serde_json::from_str(r#"[{"Login":"beto","Display":"Beto"}]"#).unwrap();
         assert_eq!(m[0].login, "beto");
