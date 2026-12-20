@@ -13,6 +13,7 @@ struct MemoryStore {
     history: Vec<HistoryEntry>,
     saved_blacklist: Mutex<Option<Vec<String>>>,
     saved_manual: Mutex<Option<Vec<ManualUser>>>,
+    saved_history: Mutex<Option<Vec<HistoryEntry>>>,
     saved: Mutex<Option<Settings>>,
     broken: bool,
     load_errors: Vec<StoreError>,
@@ -48,7 +49,8 @@ impl Store for MemoryStore {
         *self.saved_manual.lock().unwrap() = Some(manual.to_vec());
         Ok(())
     }
-    fn save_history(&self, _: &[HistoryEntry]) -> Result<(), StoreError> {
+    fn save_history(&self, history: &[HistoryEntry]) -> Result<(), StoreError> {
+        *self.saved_history.lock().unwrap() = Some(history.to_vec());
         Ok(())
     }
 }
@@ -233,4 +235,29 @@ fn a_new_keyword_makes_everyone_type_it_again() {
         .unwrap();
     assert_eq!(state.with_giveaway(|g| g.users["ana"].keyword_at), 0);
     assert_eq!(state.giveaway_settings().keyword, "!rifa");
+}
+
+#[test]
+fn finishing_a_round_saves_the_history() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.add_manual("ana").unwrap();
+
+    let ((), saved) = state.play(|g| g.begin_draw().map(|_| ())).unwrap();
+    assert_eq!(saved, None);
+    state.play(|g| g.reveal().map(|_| ())).unwrap();
+    assert!(state.store.saved_history.lock().unwrap().is_none());
+
+    state.play(Giveaway::new_round).unwrap();
+    let history = state.store.saved_history.lock().unwrap().clone().unwrap();
+    assert_eq!(history.len(), 1);
+    assert_eq!(history[0].items[0].display, "ana");
+}
+
+#[test]
+fn a_refused_command_saves_nothing() {
+    let state = AppState::load(MemoryStore::default(), None);
+    assert_eq!(
+        state.play(|g| g.reveal().map(|_| ())).map(|_| ()),
+        Err(CommandError::NoDrawPending)
+    );
 }
