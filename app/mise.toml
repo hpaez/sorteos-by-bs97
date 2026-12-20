@@ -17,3 +17,7 @@ run = "npm run tauri dev"
 [tasks.build]
 description = "Build the window's files (needed before cargo builds the app)"
 run = "npm run build"
+
+[tasks.installer]
+description = "Build the Windows installer (.msi, English and Spanish) into src-tauri/target"
+run = "npm run tauri build"
