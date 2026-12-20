@@ -7,17 +7,13 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::clock::Clock;
-use crate::models::{
-    ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, Millis, PrizeLabel,
-};
-use crate::modes::{self, DrawError, Entrant, Outcome};
+use crate::models::{ChatMessage, ChatUser, DrawResult, HistoryEntry, Millis};
+use crate::modes::{DrawError, Entrant, Outcome};
 use crate::random::RandomSource;
 use crate::rules::{self, EntryContext, Ineligible};
 use crate::settings::Settings;
 use crate::tickets;
 
-/// Finished rounds kept in the history.
-pub const HISTORY_LIMIT: usize = 20;
 /// Latest messages kept per winner.
 pub const WINNER_CHAT_LIMIT: usize = 5;
 
@@ -62,6 +58,10 @@ pub struct Giveaway {
     pub(crate) results: Vec<DrawResult>,
     state: RoundState,
     clock: Box<dyn Clock>,
+    #[expect(
+        dead_code,
+        reason = "read by the drawing commands, added in the next PR"
+    )]
     rng: Box<dyn RandomSource>,
 }
 
@@ -307,129 +307,11 @@ impl Giveaway {
         }
     }
 
-    /// Picks winners and enters `Drawing`. Drawing again after a reveal first archives the
-    /// revealed round (bug 4). A failed draw changes nothing, so entries stay open (bug 5).
-    ///
-    /// # Errors
-    ///
-    /// `DrawInProgress` if a draw is already pending; `NoEligibleEntrants` if nobody qualifies.
-    pub fn begin_draw(&mut self) -> Result<&Outcome, CommandError> {
-        self.ensure_not_drawing()?;
-        let closed_at = self.reference();
-        // Winners being replaced count as previous winners for this draw.
-        let mut previous = self.previous_winners.clone();
-        previous.extend(self.results.iter().map(|r| r.login.clone()));
-        let ctx = EntryContext {
-            settings: &self.settings,
-            blacklist: &self.blacklist,
-            previous_winners: &previous,
-            open: self.state == RoundState::Open,
-            reference: closed_at,
-        };
-        let entrants = collect_entrants(&self.users, &ctx);
-        let outcome = modes::draw(&entrants, &self.settings, self.rng.as_mut())?;
-        if matches!(self.state, RoundState::Revealed { .. }) {
-            self.archive();
-        }
-        self.state = RoundState::Drawing {
-            closed_at,
-            pending: outcome,
-        };
-        match &self.state {
-            RoundState::Drawing { pending, .. } => Ok(pending),
-            _ => unreachable!("state was just set to Drawing"),
-        }
-    }
-
-    /// Shows the pending winners and starts their reply countdown.
-    ///
-    /// # Errors
-    ///
-    /// `NoDrawPending` unless a draw is in progress.
-    pub fn reveal(&mut self) -> Result<&[DrawResult], CommandError> {
-        let RoundState::Drawing { closed_at, .. } = self.state else {
-            return Err(CommandError::NoDrawPending);
-        };
-        let RoundState::Drawing { pending, .. } =
-            std::mem::replace(&mut self.state, RoundState::Revealed { closed_at })
-        else {
-            unreachable!("checked above")
-        };
-        let now = self.clock.now();
-        self.results = pending.results;
-        for r in &mut self.results {
-            r.at = now;
-        }
-        Ok(&self.results)
-    }
-
-    /// Drops a pending draw (for example, the animation failed) and returns to the frozen list,
-    /// so the streamer can simply draw again (bug 1).
-    ///
-    /// # Errors
-    ///
-    /// `NoDrawPending` unless a draw is in progress.
-    pub fn cancel_draw(&mut self) -> Result<(), CommandError> {
-        let RoundState::Drawing { closed_at, .. } = self.state else {
-            return Err(CommandError::NoDrawPending);
-        };
-        self.state = if self.results.is_empty() {
-            RoundState::Closed { closed_at }
-        } else {
-            RoundState::Revealed { closed_at }
-        };
-        Ok(())
-    }
-
-    /// Archives the round and opens a new one.
-    ///
-    /// # Errors
-    ///
-    /// `DrawInProgress` while a draw is pending (bug 3).
-    pub fn new_round(&mut self) -> Result<(), CommandError> {
-        self.ensure_not_drawing()?;
-        self.archive();
-        for u in self.users.values_mut() {
-            u.keyword_at = 0;
-        }
-        self.state = RoundState::Open;
-        Ok(())
-    }
-
     fn ensure_not_drawing(&self) -> Result<(), CommandError> {
         match self.state {
             RoundState::Drawing { .. } => Err(CommandError::DrawInProgress),
             _ => Ok(()),
         }
-    }
-
-    /// Moves revealed results into the history and the previous-winner list.
-    fn archive(&mut self) {
-        if self.results.is_empty() {
-            return;
-        }
-        let items = self
-            .results
-            .iter()
-            .map(|r| HistoryItem {
-                prize: match &r.prize {
-                    PrizeLabel::Named(n) => n.clone(),
-                    PrizeLabel::Numbered(_) => String::new(),
-                },
-                display: r.display.clone(),
-            })
-            .collect();
-        self.history.insert(
-            0,
-            HistoryEntry {
-                at: self.clock.now(),
-                channel: self.settings.channel.clone(),
-                items,
-            },
-        );
-        self.history.truncate(HISTORY_LIMIT);
-        self.previous_winners
-            .extend(self.results.drain(..).map(|r| r.login));
     }
 }
 
