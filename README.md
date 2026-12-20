@@ -37,3 +37,5 @@ cargo fmt --all
 - Each pull request adds or changes at most 500 lines of code and tests, and builds on its own.
 - The Twitch client secret never enters this repository: it lives only in the Cloudflare Worker.
 - The 2.1 C# version stays outside this repository, as a reference only.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for layers, ports and coding rules.

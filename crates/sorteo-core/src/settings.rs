@@ -1,5 +1,5 @@
 //! Giveaway settings. Stored as JSON with the same field names as the C# version
-//! (PascalCase, enums as numbers), so settings saved by version 2.1 load without losses.
+//! (`PascalCase`, enums as numbers), so settings saved by version 2.1 load without losses.
 
 use serde::{Deserialize, Serialize};
 
@@ -89,6 +89,10 @@ pub const MAX_LUCK: u32 = 10;
 /// Giveaway settings, in `%AppData%\SorteosByBS97\settings.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "the saved format from version 2.1 uses one bool per rule"
+)]
 pub struct Settings {
     pub channel: String,
     pub entry: EntryMode,
@@ -163,6 +167,7 @@ impl Settings {
     }
 
     /// Prize names typed by the streamer, without blank lines.
+    #[must_use]
     pub fn custom_prize_names(&self) -> Vec<String> {
         self.prize_names
             .lines()
