@@ -1,0 +1,19 @@
+{
+  "name": "sorteos-bot-server",
+  "private": true,
+  "description": "Cloudflare Worker that keeps the Twitch client secret and posts announcements as the Sorteos_by_BS97 bot.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}
