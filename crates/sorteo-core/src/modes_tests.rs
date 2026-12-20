@@ -21,8 +21,8 @@ fn entrants(users: &[ChatUser]) -> Vec<Entrant<'_>> {
 
 fn settings(dist: DistMode, prizes: u32) -> Settings {
     Settings {
-        dist,
         prizes,
+        dist,
         ..Settings::default()
     }
 }
