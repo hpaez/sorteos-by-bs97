@@ -5,6 +5,6 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Public values. The client secret is NOT here: it is set with `wrangler secret put`.
-TWITCH_CLIENT_ID = "set-me"
+TWITCH_CLIENT_ID = "urscm89yb4w8gmq9fcbynpi4x5lh45"
 # Twitch user id of the Sorteos_by_BS97 account (README: "Find the bot's user id").
 BOT_USER_ID = "set-me"
