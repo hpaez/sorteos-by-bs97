@@ -1,4 +1,9 @@
-//! JSON files in the app's data folder, the same files and format the C# version wrote.
+//! Storage adapters.
+//!
+//! - [`JsonStore`]: JSON files in the app's data folder, the same files and format the C#
+//!   version wrote.
+//! - [`KeyringVault`]: the Twitch sign-in, in the OS credential store.
+//!
 //!
 //! | Document  | File             |
 //! |-----------|------------------|
@@ -25,6 +30,10 @@ use sorteo_core::storage::{Document, Loaded, SavedState, Store, StoreError, Stor
 pub const APP_FOLDER: &str = "SorteosByBS97";
 /// Folder used by version 1 ("BS97 Sorteos"), copied over on first run.
 pub const LEGACY_FOLDER: &str = "BS97Sorteos";
+
+mod vault;
+
+pub use vault::KeyringVault;
 
 const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
 

@@ -5,6 +5,7 @@
 //! on its own with `cargo test`.
 
 pub mod clock;
+pub mod credentials;
 pub mod giveaway;
 pub mod models;
 pub mod modes;
