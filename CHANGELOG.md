@@ -11,8 +11,7 @@ blacklist, history and hand-added people are picked up from version 2.1 on first
   password never goes through the app. The sign-in is kept in Windows Credential Manager.
 - Keyword giveaways with any keyword you choose (`!sorteo` is only a suggestion), anywhere in the message
   or only at the start.
-- The Sorteos_by_BS97 bot can announce giveaways in your chat through a small server, so the app never
-  holds a secret.
+- A small server holds the Twitch secret and renews sign-ins, so the app never holds a secret.
 - English and Spanish, following Windows unless you pick one.
 - Participant list with search, an "only those taking part" filter, tickets and chances, the reason
   someone is left out, and a menu to block or remove people.
@@ -34,5 +33,5 @@ blacklist, history and hand-added people are picked up from version 2.1 on first
 
 ### Known limits
 
-- The bot's announcements need its Twitch account id on the server (`BOT_USER_ID`); until it is set,
-  giveaways work without announcements.
+- The Sorteos_by_BS97 bot doesn't announce from the app yet: the server side is ready, but it needs the
+  bot's Twitch account id (`BOT_USER_ID`) and the button in the window. Use "Copy for chat" meanwhile.
