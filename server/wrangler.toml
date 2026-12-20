@@ -1,0 +1,8 @@
+# Cloudflare Worker for Sorteos by BS97. Deploy steps: see README.md in this folder.
+name = "sorteos-bot"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Public values. The client secret is NOT here: it is set with `wrangler secret put`.
+TWITCH_CLIENT_ID = "set-me"

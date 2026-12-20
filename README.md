@@ -12,12 +12,13 @@ crates/
   sorteo-i18n/      User-facing text in English and Spanish, from locales/{en,es}/app.ftl (Project Fluent)
   sorteo-twitch/    Twitch chat (anonymous IRC so far), sign-in and API calls
   sorteo-storage/   Settings, blacklist and history as JSON in %AppData%\SorteosByBS97, same files as the C# version
-.github/workflows/  Build and test on Windows for every pull request
+server/            Cloudflare Worker that keeps the Twitch client secret (see server/README.md)
+.github/workflows/  Build and test on Windows (Rust) and Linux (Worker) for every pull request
 ```
 
 Coming next, one pull request at a time:
 
-- `server/`: Cloudflare Worker that keeps the Twitch client secret and posts announcements as the `Sorteos_by_BS97` bot.
+- `server/`: announcements as the `Sorteos_by_BS97` bot.
 - `app/`: the desktop window, built with Tauri.
 
 ## Build
