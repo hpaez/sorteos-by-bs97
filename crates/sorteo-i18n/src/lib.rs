@@ -1,0 +1,230 @@
+//! Every user-facing sentence, in English and Spanish.
+//!
+//! The domain returns values ([`Ineligible`], [`Response`], [`CommandError`], …); this crate
+//! turns them into words with [Project Fluent](https://projectfluent.org). The `.ftl` files in
+//! `locales/` are compiled into the binary, so the app ships as one file. Callers use the typed
+//! methods of [`Translator`] and never see message ids.
+
+use fluent_bundle::concurrent::FluentBundle;
+use fluent_bundle::{FluentArgs, FluentResource};
+use sorteo_core::credentials::VaultError;
+use sorteo_core::giveaway::CommandError;
+use sorteo_core::reroll::RerollError;
+use sorteo_core::rules::Ineligible;
+use sorteo_core::settings::Language;
+use sorteo_core::storage::{Document, StoreError, StoreErrorKind};
+use sorteo_core::winners::{Response, WinnerGroup};
+use unic_langid::{LanguageIdentifier, langid};
+
+const EN: &str = include_str!("../../../locales/en/app.ftl");
+const ES: &str = include_str!("../../../locales/es/app.ftl");
+
+/// The streamer's choice wins; otherwise Spanish for a Spanish system, English for anything else.
+#[must_use]
+pub fn pick_language(chosen: Option<Language>, system_locale: Option<&str>) -> Language {
+    chosen.unwrap_or_else(|| match system_locale {
+        Some(tag) if tag.to_ascii_lowercase().starts_with("es") => Language::Es,
+        _ => Language::En,
+    })
+}
+
+/// The operating system's language, as a BCP 47 tag such as `es-CL`.
+#[must_use]
+pub fn system_locale() -> Option<String> {
+    sys_locale::get_locale()
+}
+
+/// Formats text in one language. Cheap to share between threads.
+pub struct Translator {
+    language: Language,
+    bundle: FluentBundle<FluentResource>,
+}
+
+impl Translator {
+    /// Loads the messages of `language`.
+    ///
+    /// # Panics
+    ///
+    /// Only if a bundled `.ftl` file has a syntax error, which the tests rule out.
+    #[must_use]
+    pub fn new(language: Language) -> Self {
+        let (source, id): (&str, LanguageIdentifier) = match language {
+            Language::En => (EN, langid!("en")),
+            Language::Es => (ES, langid!("es")),
+        };
+        let resource = FluentResource::try_new(source.to_owned())
+            .unwrap_or_else(|(_, errors)| panic!("bundled {id} messages don't parse: {errors:?}"));
+        let mut bundle = FluentBundle::new_concurrent(vec![id]);
+        // No invisible isolation marks: this text goes to Twitch chat and the clipboard.
+        bundle.set_use_isolating(false);
+        bundle
+            .add_resource(resource)
+            .unwrap_or_else(|errors| panic!("duplicate message ids: {errors:?}"));
+        Self { language, bundle }
+    }
+
+    /// The language this translator writes.
+    #[must_use]
+    pub fn language(&self) -> Language {
+        self.language
+    }
+
+    /// The winners line for chat: "🎉 Giveaway winners: @Ana × 3 (Skin) | @Beto".
+    /// Empty when there are no winners. Numbered prizes are left out.
+    #[must_use]
+    pub fn winners_announcement(&self, winners: &[WinnerGroup<'_>]) -> String {
+        if winners.is_empty() {
+            return String::new();
+        }
+        let list = winners
+            .iter()
+            .map(|w| {
+                let name = format!("@{}", w.display);
+                let mut label = if w.count > 1 {
+                    let mut args = FluentArgs::new();
+                    args.set("name", name);
+                    args.set("count", w.count);
+                    self.format("winner-with-count", Some(&args))
+                } else {
+                    name
+                };
+                if !w.named_prizes.is_empty() {
+                    label = format!("{label} ({})", w.named_prizes.join(", "));
+                }
+                label
+            })
+            .collect::<Vec<_>>()
+            .join(" | ");
+        let mut args = FluentArgs::new();
+        args.set("count", winners.len());
+        args.set("list", list);
+        self.format("winners-announcement", Some(&args))
+    }
+
+    /// Why someone is left out; `keyword` is the round's keyword.
+    #[must_use]
+    pub fn ineligible(&self, reason: Ineligible, keyword: &str) -> String {
+        let id = match reason {
+            Ineligible::Blacklisted => "ineligible-blacklisted",
+            Ineligible::Banned => "ineligible-banned",
+            Ineligible::Streamer => "ineligible-streamer",
+            Ineligible::Moderator => "ineligible-moderator",
+            Ineligible::PreviousWinner => "ineligible-previous-winner",
+            Ineligible::NotSubscriber => "ineligible-not-subscriber",
+            Ineligible::NoKeyword => {
+                let mut args = FluentArgs::new();
+                args.set("keyword", keyword.to_owned());
+                return self.format("ineligible-no-keyword", Some(&args));
+            }
+            Ineligible::Inactive => "ineligible-inactive",
+            Ineligible::NoMessages => "ineligible-no-messages",
+            Ineligible::LeftChat => "ineligible-left-chat",
+            Ineligible::ChattedAfterClose => "ineligible-chatted-after-close",
+        };
+        self.format(id, None)
+    }
+
+    /// A winner's reply status, with "(rerolled N)" when they replaced someone.
+    /// Empty for a winner not revealed yet.
+    #[must_use]
+    pub fn response(&self, response: Response, rerolls: usize) -> String {
+        let status = match response {
+            Response::Hidden => return String::new(),
+            Response::Waiting {
+                seconds_left: Some(left),
+            } => {
+                let mut args = FluentArgs::new();
+                args.set("minutes", left / 60);
+                args.set("seconds", format!("{:02}", left % 60));
+                self.format("response-waiting", Some(&args))
+            }
+            Response::Waiting { seconds_left: None } => {
+                self.format("response-waiting-no-limit", None)
+            }
+            Response::Responded => self.format("response-responded", None),
+            Response::Late => self.format("response-late", None),
+            Response::NoResponse => self.format("response-no-response", None),
+        };
+        if rerolls == 0 {
+            return status;
+        }
+        let mut args = FluentArgs::new();
+        args.set("count", rerolls);
+        format!(
+            "{status}   {}",
+            self.format("response-rerolled", Some(&args))
+        )
+    }
+
+    /// A refused round command.
+    #[must_use]
+    pub fn command_error(&self, error: CommandError) -> String {
+        let id = match error {
+            CommandError::DrawInProgress => "error-draw-in-progress",
+            CommandError::EntriesAlreadyOpen => "error-entries-already-open",
+            CommandError::EntriesNotOpen => "error-entries-not-open",
+            CommandError::NoDrawPending => "error-no-draw-pending",
+            CommandError::NoEligibleEntrants => "error-no-eligible-entrants",
+            CommandError::Reroll(e) => return self.reroll_error(e),
+        };
+        self.format(id, None)
+    }
+
+    /// Why a reroll found nobody.
+    #[must_use]
+    pub fn reroll_error(&self, error: RerollError) -> String {
+        match error {
+            RerollError::NotAWinner => self.format("error-not-a-winner", None),
+            RerollError::NoOtherEntrants => self.format("error-no-other-entrants", None),
+            RerollError::NotEnoughEntrants { available, needed } => {
+                let mut args = FluentArgs::new();
+                args.set("available", available);
+                args.set("needed", needed);
+                self.format("error-not-enough-entrants", Some(&args))
+            }
+        }
+    }
+
+    /// A problem with one of the saved files.
+    #[must_use]
+    pub fn store_error(&self, error: StoreError) -> String {
+        let file = match error.document {
+            Document::Settings => "settings.json",
+            Document::Blacklist => "blacklist.json",
+            Document::Manual => "manual.json",
+            Document::History => "history.json",
+        };
+        let id = match error.kind {
+            StoreErrorKind::Unreadable => "error-store-unreadable",
+            StoreErrorKind::Corrupt => "error-store-corrupt",
+            StoreErrorKind::Unwritable => "error-store-unwritable",
+        };
+        let mut args = FluentArgs::new();
+        args.set("file", file);
+        self.format(id, Some(&args))
+    }
+
+    /// A problem with the saved Twitch sign-in.
+    #[must_use]
+    pub fn vault_error(&self, error: VaultError) -> String {
+        match error {
+            VaultError::Unavailable => self.format("error-vault-unavailable", None),
+            VaultError::Corrupt => self.format("error-vault-corrupt", None),
+        }
+    }
+
+    /// Formats one message. A missing id shows up as the id itself, never as a crash.
+    fn format(&self, id: &str, args: Option<&FluentArgs<'_>>) -> String {
+        let Some(pattern) = self.bundle.get_message(id).and_then(|m| m.value()) else {
+            debug_assert!(false, "missing message {id}");
+            return id.to_owned();
+        };
+        let mut errors = Vec::new();
+        let text = self.bundle.format_pattern(pattern, args, &mut errors);
+        debug_assert!(errors.is_empty(), "{id}: {errors:?}");
+        text.into_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests;

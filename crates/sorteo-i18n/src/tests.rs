@@ -1,0 +1,147 @@
+use std::collections::BTreeSet;
+
+use fluent_syntax::ast;
+use sorteo_core::models::{DrawResult, PrizeLabel};
+use sorteo_core::winners;
+
+use super::*;
+
+fn ids(source: &str) -> BTreeSet<String> {
+    let resource = FluentResource::try_new(source.to_owned()).unwrap();
+    resource
+        .entries()
+        .filter_map(|e| match e {
+            ast::Entry::Message(m) => Some(m.id.name.to_owned()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn result(login: &str, display: &str, prize: PrizeLabel) -> DrawResult {
+    DrawResult {
+        prize,
+        login: login.into(),
+        display: display.into(),
+        ..DrawResult::default()
+    }
+}
+
+#[test]
+fn both_languages_have_the_same_messages() {
+    assert_eq!(ids(EN), ids(ES));
+    assert!(ids(EN).len() > 20);
+}
+
+#[test]
+fn language_follows_the_choice_then_the_system() {
+    assert_eq!(
+        pick_language(Some(Language::En), Some("es-CL")),
+        Language::En
+    );
+    assert_eq!(pick_language(None, Some("es-CL")), Language::Es);
+    assert_eq!(pick_language(None, Some("ES")), Language::Es);
+    assert_eq!(pick_language(None, Some("pt-BR")), Language::En);
+    assert_eq!(pick_language(None, None), Language::En);
+}
+
+#[test]
+fn announcement_matches_the_csharp_copy_text() {
+    let results = [
+        result("beto", "Beto", PrizeLabel::Numbered(1)),
+        result("ana", "Ana", PrizeLabel::Named("Skin".into())),
+        result("ana", "Ana", PrizeLabel::Numbered(3)),
+        result("ana", "Ana", PrizeLabel::Numbered(4)),
+    ];
+    let ranked = winners::ranked(&results);
+    let es = Translator::new(Language::Es);
+    assert_eq!(
+        es.winners_announcement(&ranked),
+        "🎉 Ganadores del sorteo: @Ana × 3 (Skin) | @Beto"
+    );
+    let en = Translator::new(Language::En);
+    let one = winners::ranked(&results[..1]);
+    assert_eq!(en.winners_announcement(&one), "🎉 Giveaway winner: @Beto");
+    assert_eq!(en.winners_announcement(&[]), "");
+}
+
+#[test]
+fn reply_status_pads_seconds_and_counts_rerolls() {
+    let es = Translator::new(Language::Es);
+    let waiting = Response::Waiting {
+        seconds_left: Some(65),
+    };
+    assert_eq!(es.response(waiting, 0), "Debe escribir: 1:05");
+    assert_eq!(
+        es.response(Response::NoResponse, 2),
+        "No respondió · puedes re-sortear   (re-sorteado 2)"
+    );
+    assert_eq!(es.response(Response::Hidden, 0), "");
+}
+
+#[test]
+fn every_domain_value_has_words_in_both_languages() {
+    let reasons = [
+        Ineligible::Blacklisted,
+        Ineligible::Banned,
+        Ineligible::Streamer,
+        Ineligible::Moderator,
+        Ineligible::PreviousWinner,
+        Ineligible::NotSubscriber,
+        Ineligible::NoKeyword,
+        Ineligible::Inactive,
+        Ineligible::NoMessages,
+        Ineligible::LeftChat,
+        Ineligible::ChattedAfterClose,
+    ];
+    let commands = [
+        CommandError::DrawInProgress,
+        CommandError::EntriesAlreadyOpen,
+        CommandError::EntriesNotOpen,
+        CommandError::NoDrawPending,
+        CommandError::NoEligibleEntrants,
+        CommandError::Reroll(RerollError::NotAWinner),
+        CommandError::Reroll(RerollError::NoOtherEntrants),
+        CommandError::Reroll(RerollError::NotEnoughEntrants {
+            available: 0,
+            needed: 1,
+        }),
+    ];
+    let responses = [
+        Response::Waiting { seconds_left: None },
+        Response::Responded,
+        Response::Late,
+    ];
+    for t in [Translator::new(Language::En), Translator::new(Language::Es)] {
+        let mut texts: Vec<String> = reasons.iter().map(|&r| t.ineligible(r, "!x")).collect();
+        texts.extend(commands.iter().map(|&c| t.command_error(c)));
+        texts.extend(responses.iter().map(|&r| t.response(r, 0)));
+        for kind in [
+            StoreErrorKind::Unreadable,
+            StoreErrorKind::Corrupt,
+            StoreErrorKind::Unwritable,
+        ] {
+            texts.push(t.store_error(StoreError {
+                document: Document::History,
+                kind,
+            }));
+        }
+        texts.push(t.vault_error(VaultError::Unavailable));
+        texts.push(t.vault_error(VaultError::Corrupt));
+        for text in &texts {
+            assert!(!text.is_empty() && !text.contains('{'), "{text}");
+            assert!(!text.starts_with("error-") && !text.starts_with("ineligible-"));
+        }
+    }
+    let es = Translator::new(Language::Es);
+    assert_eq!(
+        es.ineligible(Ineligible::NoKeyword, "!gane"),
+        "No escribió !gane"
+    );
+    assert_eq!(
+        es.reroll_error(RerollError::NotEnoughEntrants {
+            available: 2,
+            needed: 3
+        }),
+        "Solo quedan 2 participantes que no han ganado; faltan para 3 premios."
+    );
+}
