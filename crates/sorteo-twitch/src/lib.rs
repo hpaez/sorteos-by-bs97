@@ -4,10 +4,12 @@
 //! - [`irc`]: reading Twitch chat lines (`IRCv3` with tags) into domain values.
 //! - [`chat`]: the live anonymous chat connection, with reconnection.
 //! - [`session`]: a valid access token on demand, renewed once even when many ask (bug 6).
+//! - [`helix`]: Twitch API calls (users, viewer list), retried once after a 401.
 //! - [`backoff`]: how long to wait between reconnection attempts.
 
 pub mod auth;
 pub mod backoff;
 pub mod chat;
+pub mod helix;
 pub mod irc;
 pub mod session;
