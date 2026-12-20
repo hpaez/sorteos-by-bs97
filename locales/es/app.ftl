@@ -68,3 +68,23 @@ ui-language = Idioma
 ui-language-system = El de Windows
 ui-version = Versión { $version }
 ui-coming-soon = La pantalla del sorteo viene en camino.
+ui-reading-channel = Leyendo el chat de { $channel }.
+ui-signed-in-as = Sesión iniciada como { $login }.
+ui-sign-out = Cerrar sesión
+
+## Asistente de primer arranque
+
+setup-welcome = Bienvenido a Sorteos by BS97
+setup-intro = Vamos a conectar la app con tu canal. Toma un minuto.
+setup-sign-in-why = Iniciar sesión con Twitch permite ver quién está mirando y que el bot Sorteos_by_BS97 anuncie a los ganadores. Tu contraseña nunca pasa por la app.
+setup-sign-in = Iniciar sesión con Twitch
+setup-skip = Seguir sin iniciar sesión
+setup-code-title = Aprueba la app en Twitch
+setup-code-steps = Abre twitch.tv/activate, inicia sesión si te lo pide y escribe este código:
+setup-open-twitch = Abrir Twitch
+setup-waiting = Esperando tu aprobación… El código sirve por { $minutes } minutos.
+setup-new-code = Pedir un código nuevo
+setup-back = Volver
+setup-channel-title = Tu canal
+setup-channel-help = Escribe el nombre del canal cuyo chat debe leer la app. Puedes iniciar sesión más tarde.
+setup-save = Guardar
