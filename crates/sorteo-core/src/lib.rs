@@ -12,6 +12,7 @@ pub mod random;
 pub mod rules;
 pub mod settings;
 pub mod tickets;
+pub mod winners;
 
 pub use clock::{Clock, SystemClock};
 pub use giveaway::{CommandError, Giveaway, RoundState};
