@@ -12,6 +12,7 @@ pub mod random;
 pub mod reroll;
 pub mod rules;
 pub mod settings;
+pub mod storage;
 pub mod tickets;
 pub mod winners;
 
