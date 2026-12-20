@@ -7,6 +7,7 @@
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};
+use sorteo_core::announce::AnnounceError;
 use sorteo_core::credentials::VaultError;
 use sorteo_core::giveaway::CommandError;
 use sorteo_core::reroll::RerollError;
@@ -99,6 +100,37 @@ impl Translator {
         args.set("count", winners.len());
         args.set("list", list);
         self.format("winners-announcement", Some(&args))
+    }
+
+    /// The bot's chat line when keyword entries open, e.g. "Type !raffle in chat to enter".
+    #[must_use]
+    pub fn keyword_opened(&self, keyword: &str) -> String {
+        let mut args = FluentArgs::new();
+        args.set("keyword", keyword.trim());
+        self.format("announce-keyword-open", Some(&args))
+    }
+
+    /// The bot's chat line when keyword entries close.
+    #[must_use]
+    pub fn keyword_closed(&self) -> String {
+        self.format("announce-keyword-closed", None)
+    }
+
+    /// Why the bot didn't post.
+    #[must_use]
+    pub fn announce_error(&self, error: &AnnounceError) -> String {
+        let id = match error {
+            AnnounceError::SignedOut => "error-announce-signed-out",
+            AnnounceError::NotAllowed => "error-announce-not-allowed",
+            AnnounceError::RateLimited => "error-announce-rate-limited",
+            AnnounceError::Unavailable => "error-announce-unavailable",
+            AnnounceError::Dropped(reason) => {
+                let mut args = FluentArgs::new();
+                args.set("reason", reason.as_str());
+                return self.format("error-announce-dropped", Some(&args));
+            }
+        };
+        self.format(id, None)
     }
 
     /// Why someone is left out; `keyword` is the round's keyword.

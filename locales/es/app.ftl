@@ -29,6 +29,11 @@ response-late = Respondió tarde
 response-no-response = No respondió · puedes re-sortear
 response-rerolled = (re-sorteado { $count })
 
+## Anuncios del bot en el chat
+
+announce-keyword-open = 🎟️ ¡Sorteo abierto! Escribe { $keyword } en el chat para participar.
+announce-keyword-closed = ⏹️ Inscripciones cerradas. ¡Suerte!
+
 ## Errores
 
 error-draw-in-progress = Espera a que termine el sorteo en curso.
@@ -47,3 +52,8 @@ error-store-corrupt = { $file } estaba dañado; se guardó como { $file }.corrup
 error-store-unwritable = No se pudo guardar { $file }. La copia anterior sigue intacta.
 error-vault-unavailable = El Administrador de credenciales de Windows no está disponible. Tendrás que iniciar sesión de nuevo la próxima vez.
 error-vault-corrupt = La sesión de Twitch guardada estaba dañada. Inicia sesión de nuevo.
+error-announce-signed-out = Inicia sesión con Twitch para que el bot pueda escribir en el chat.
+error-announce-not-allowed = El bot no puede escribir en este canal. Inicia sesión como streamer o moderador y autoriza al bot.
+error-announce-dropped = Twitch retuvo el mensaje del bot: { $reason }
+error-announce-rate-limited = Demasiados anuncios seguidos; espera un minuto.
+error-announce-unavailable = No se puede contactar al bot ahora. El sorteo sigue sin anuncios.

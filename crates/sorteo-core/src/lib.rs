@@ -4,6 +4,7 @@
 //! streamer's commands, and decides who takes part and who wins. That keeps it testable
 //! on its own with `cargo test`.
 
+pub mod announce;
 pub mod chat;
 pub mod clock;
 pub mod credentials;
