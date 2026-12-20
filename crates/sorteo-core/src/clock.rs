@@ -9,6 +9,12 @@ pub trait Clock {
     fn now(&self) -> Millis;
 }
 
+impl<C: Clock + ?Sized> Clock for std::rc::Rc<C> {
+    fn now(&self) -> Millis {
+        (**self).now()
+    }
+}
+
 /// This PC's wall clock.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
