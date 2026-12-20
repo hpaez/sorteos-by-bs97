@@ -4,7 +4,7 @@ import type { Env, Fetch } from "../src/env";
 import { route } from "../src/index";
 import { TWITCH_TOKEN_URL } from "../src/token";
 
-const env: Env = { TWITCH_CLIENT_ID: "cid", TWITCH_CLIENT_SECRET: "shh" };
+const env: Env = { TWITCH_CLIENT_ID: "cid", TWITCH_CLIENT_SECRET: "shh", BOT_USER_ID: "99" };
 
 interface Call {
   url: string;
