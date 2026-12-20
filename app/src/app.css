@@ -7,6 +7,10 @@
 
 body {
   margin: 0;
+}
+
+/* The page is header, content and footer; the footer stays at the bottom. */
+#app {
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;

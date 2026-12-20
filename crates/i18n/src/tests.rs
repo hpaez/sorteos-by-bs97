@@ -174,3 +174,14 @@ fn announce_errors_are_translated() {
             .starts_with("El bot no puede")
     );
 }
+
+#[test]
+fn sign_in_errors_are_translated() {
+    let es = Translator::new(Language::Es);
+    assert!(es.sign_in_error(SignInError::Expired).contains("venció"));
+    let en = Translator::new(Language::En);
+    assert!(
+        en.sign_in_error(SignInError::Network)
+            .starts_with("Couldn't reach Twitch")
+    );
+}

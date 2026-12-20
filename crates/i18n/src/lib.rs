@@ -8,7 +8,7 @@
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};
 use sorteo_core::announce::AnnounceError;
-use sorteo_core::credentials::VaultError;
+use sorteo_core::credentials::{SignInError, VaultError};
 use sorteo_core::giveaway::CommandError;
 use sorteo_core::reroll::RerollError;
 use sorteo_core::rules::Ineligible;
@@ -243,6 +243,17 @@ impl Translator {
             VaultError::Unavailable => self.format("error-vault-unavailable", None),
             VaultError::Corrupt => self.format("error-vault-corrupt", None),
         }
+    }
+
+    /// Why signing in with Twitch didn't finish.
+    #[must_use]
+    pub fn sign_in_error(&self, error: SignInError) -> String {
+        let id = match error {
+            SignInError::Network => "error-sign-in-network",
+            SignInError::Expired => "error-sign-in-expired",
+            SignInError::Failed => "error-sign-in-failed",
+        };
+        self.format(id, None)
     }
 
     /// Formats one message. A missing id shows up as the id itself, never as a crash.

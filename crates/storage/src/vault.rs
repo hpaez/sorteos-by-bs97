@@ -33,6 +33,31 @@ impl KeyringVault {
         Ok(Self::with_store(store))
     }
 
+    /// Windows Credential Manager on Windows; elsewhere (development only) an in-memory store
+    /// that forgets the sign-in when the app closes.
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::Unavailable`] if the store can't be opened.
+    pub fn for_platform() -> Result<Self, VaultError> {
+        #[cfg(windows)]
+        return Self::windows();
+        #[cfg(not(windows))]
+        Self::in_memory()
+    }
+
+    /// An in-memory store that forgets the sign-in when the app closes: for development
+    /// outside Windows, and as a fallback when Credential Manager can't be opened.
+    ///
+    /// # Errors
+    ///
+    /// [`VaultError::Unavailable`] if even that can't be created.
+    pub fn in_memory() -> Result<Self, VaultError> {
+        keyring_core::mock::Store::new()
+            .map(|store| Self::with_store(store))
+            .map_err(|_| VaultError::Unavailable)
+    }
+
     /// Uses any keyring store (tests use the in-memory mock).
     #[must_use]
     pub fn with_store(store: Arc<CredentialStore>) -> Self {

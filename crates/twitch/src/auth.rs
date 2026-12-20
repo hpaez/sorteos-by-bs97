@@ -6,7 +6,7 @@
 use std::time::Duration;
 
 use serde::Deserialize;
-use sorteo_core::credentials::Credentials;
+use sorteo_core::credentials::{Credentials, SignInError};
 use sorteo_core::models::Millis;
 
 /// Twitch's OAuth server.
@@ -29,6 +29,16 @@ pub enum AuthError {
     Rejected { status: u16, message: String },
     /// Twitch answered with something unexpected.
     Malformed,
+}
+
+impl From<AuthError> for SignInError {
+    fn from(error: AuthError) -> Self {
+        match error {
+            AuthError::Network => Self::Network,
+            AuthError::Expired => Self::Expired,
+            AuthError::Rejected { .. } | AuthError::Malformed => Self::Failed,
+        }
+    }
 }
 
 /// The code to show the streamer.
