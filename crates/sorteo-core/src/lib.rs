@@ -5,6 +5,7 @@
 //! on its own with `cargo test`.
 
 pub mod models;
+pub mod random;
 pub mod settings;
 
 pub use models::{
