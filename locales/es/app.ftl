@@ -57,3 +57,11 @@ error-announce-not-allowed = El bot no puede escribir en este canal. Inicia sesi
 error-announce-dropped = Twitch retuvo el mensaje del bot: { $reason }
 error-announce-rate-limited = Demasiados anuncios seguidos; espera un minuto.
 error-announce-unavailable = No se puede contactar al bot ahora. El sorteo sigue sin anuncios.
+
+## Ventana
+
+ui-title = Sorteos by BS97
+ui-language = Idioma
+ui-language-system = El de Windows
+ui-version = Versión { $version }
+ui-coming-soon = La pantalla del sorteo viene en camino.

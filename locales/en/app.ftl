@@ -59,3 +59,11 @@ error-announce-not-allowed = The bot can't post in this channel. Sign in as the 
 error-announce-dropped = Twitch held the bot's message: { $reason }
 error-announce-rate-limited = Too many announcements in a row; wait a minute.
 error-announce-unavailable = The bot can't be reached right now. The giveaway goes on without announcements.
+
+## Window
+
+ui-title = Sorteos by BS97
+ui-language = Language
+ui-language-system = Same as Windows
+ui-version = Version { $version }
+ui-coming-soon = The giveaway screen is on its way.
