@@ -71,7 +71,6 @@ ui-title = Sorteos by BS97
 ui-language = Language
 ui-language-system = Same as Windows
 ui-version = Version { $version }
-ui-coming-soon = The giveaway screen is on its way.
 ui-reading-channel = Reading the chat of { $channel }.
 ui-signed-in-as = Signed in as { $login }.
 ui-sign-out = Sign out
@@ -176,3 +175,18 @@ participants-added = { $count ->
     [one] 1 person added.
    *[other] { $count } people added.
 }
+stage-open = Entries are open
+stage-closed = Entries are closed
+stage-drawing = Drawing…
+stage-revealed = And the winners are…
+stage-entrants = { $count ->
+    [one] 1 person in the drum
+   *[other] { $count } people in the drum
+}
+stage-close = Close entries
+stage-reopen = Open entries again
+stage-draw = Draw
+stage-draw-again = Draw again
+stage-new-round = New giveaway
+stage-skip = Skip animation
+stage-empty = The drum is empty. Wait for chat or add people by hand.

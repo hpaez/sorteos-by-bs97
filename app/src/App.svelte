@@ -6,6 +6,7 @@
   import ParticipantsPanel from "./components/ParticipantsPanel.svelte";
   import SettingsColumn from "./components/SettingsColumn.svelte";
   import Setup from "./components/Setup.svelte";
+  import Stage from "./components/Stage.svelte";
   import {
     appInfo,
     onLanguageChanged,
@@ -88,7 +89,7 @@
         <BlacklistPanel />
       </div>
       <div class="stack">
-        <section class="placeholder">{$t("ui-coming-soon")}</section>
+        <Stage />
         <ParticipantsPanel />
         <HistoryPanel />
       </div>
@@ -116,11 +117,5 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-  }
-  .placeholder {
-    padding: 2rem;
-    border-radius: 10px;
-    background: #1f1f23;
-    color: #adadb8;
   }
 </style>

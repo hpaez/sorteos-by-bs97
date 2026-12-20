@@ -69,7 +69,6 @@ ui-title = Sorteos by BS97
 ui-language = Idioma
 ui-language-system = El de Windows
 ui-version = Versión { $version }
-ui-coming-soon = La pantalla del sorteo viene en camino.
 ui-reading-channel = Leyendo el chat de { $channel }.
 ui-signed-in-as = Sesión iniciada como { $login }.
 ui-sign-out = Cerrar sesión
@@ -174,3 +173,18 @@ participants-added = { $count ->
     [one] 1 persona agregada.
    *[other] { $count } personas agregadas.
 }
+stage-open = Inscripciones abiertas
+stage-closed = Inscripciones cerradas
+stage-drawing = Sorteando…
+stage-revealed = Y los ganadores son…
+stage-entrants = { $count ->
+    [one] 1 persona en la tómbola
+   *[other] { $count } personas en la tómbola
+}
+stage-close = Cerrar inscripciones
+stage-reopen = Volver a abrir
+stage-draw = Sortear
+stage-draw-again = Sortear de nuevo
+stage-new-round = Nuevo sorteo
+stage-skip = Saltar animación
+stage-empty = La tómbola está vacía. Espera al chat o agrega personas a mano.
