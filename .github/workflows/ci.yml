@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   rust:
-    name: Compilar y probar en Windows
+    name: Build and test on Windows
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,9 +18,9 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Formato
+      - name: Format
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Pruebas
+      - name: Tests
         run: cargo test --workspace

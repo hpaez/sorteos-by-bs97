@@ -1,10 +1,10 @@
-//! Motor del sorteo de Sorteos by BS97.
+//! Giveaway engine for Sorteos by BS97.
 //!
-//! Esta biblioteca no sabe nada de Twitch ni de la ventana: recibe mensajes del chat
-//! y órdenes del streamer, y decide quién participa y quién gana. Así se prueba sola
-//! con `cargo test`.
+//! This crate knows nothing about Twitch or the window: it takes chat messages and the
+//! streamer's commands, and decides who takes part and who wins. That keeps it testable
+//! on its own with `cargo test`.
 
-/// Versión de la app, tomada de `Cargo.toml`.
+/// App version, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
@@ -12,7 +12,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn version_es_la_3() {
+    fn version_is_3() {
         assert!(VERSION.starts_with("3."));
     }
 }
