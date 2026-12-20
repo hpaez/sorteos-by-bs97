@@ -7,6 +7,7 @@
   import SettingsColumn from "./components/SettingsColumn.svelte";
   import Setup from "./components/Setup.svelte";
   import Stage from "./components/Stage.svelte";
+  import StatusBar from "./components/StatusBar.svelte";
   import {
     appInfo,
     onLanguageChanged,
@@ -97,7 +98,7 @@
   {/if}
 </main>
 
-<footer>{$t("ui-version", { version })}</footer>
+<StatusBar {version} />
 
 <style>
   .status {

@@ -199,3 +199,6 @@ winner-copy = Copy for chat
 winner-copied = Copied ✓
 demo-start = Try a demo
 demo-running = Demo: made-up viewers are chatting
+status-ok = All good
+status-dismiss = Hide
+status-open-log = Error log
