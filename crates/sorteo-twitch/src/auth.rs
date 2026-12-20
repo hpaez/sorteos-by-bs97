@@ -171,6 +171,27 @@ impl DeviceLogin {
         read(response).await
     }
 
+    /// Trades a refresh token for new tokens. Works without the client secret only for public
+    /// apps; a confidential app refreshes through the bot server instead.
+    ///
+    /// # Errors
+    ///
+    /// [`AuthError::Rejected`] with status 400 when the refresh token is no longer valid.
+    pub async fn refresh(&self, refresh_token: &str) -> Result<TokenResponse, AuthError> {
+        let form = [
+            ("client_id", self.client_id.as_str()),
+            ("grant_type", "refresh_token"),
+            ("refresh_token", refresh_token),
+        ];
+        let response = self
+            .http
+            .post(format!("{}/token", self.base))
+            .form(&form)
+            .send()
+            .await;
+        read(response).await
+    }
+
     /// The whole sign-in after the code is shown: waits for approval and identifies the user.
     /// `now` is this PC's clock when called, to date the token's expiry.
     ///
@@ -192,17 +213,20 @@ impl DeviceLogin {
 /// Combines Twitch's answers into what the vault keeps.
 #[must_use]
 pub fn credentials(tokens: TokenResponse, owner: TokenOwner, now: Millis) -> Credentials {
-    let lifetime = Millis::try_from(tokens.expires_in)
-        .unwrap_or(Millis::MAX / 2_000)
-        .saturating_mul(1_000);
     Credentials {
         user_id: owner.user_id,
         login: owner.login,
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
-        expires_at: now.saturating_add(lifetime),
+        expires_at: expiry(now, tokens.expires_in),
         scopes: tokens.scope,
     }
+}
+
+/// When a token that lives `expires_in` seconds, received at `now`, expires.
+pub(crate) fn expiry(now: Millis, expires_in: u64) -> Millis {
+    let lifetime = Millis::try_from(expires_in).unwrap_or(Millis::MAX / 2_000);
+    now.saturating_add(lifetime.saturating_mul(1_000))
 }
 
 /// Reads a JSON answer, turning Twitch's error bodies into [`AuthError::Rejected`].
