@@ -4,10 +4,13 @@
 //! streamer's commands, and decides who takes part and who wins. That keeps it testable
 //! on its own with `cargo test`.
 
+pub mod clock;
 pub mod models;
 pub mod random;
+pub mod rules;
 pub mod settings;
 
+pub use clock::{Clock, SystemClock};
 pub use models::{
     ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
 };
