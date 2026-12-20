@@ -166,6 +166,29 @@ pub fn parse_names(text: &str) -> (Vec<String>, Vec<String>) {
     (valid, invalid)
 }
 
+/// Well-known chat bots, the blacklist of a fresh install.
+pub const DEFAULT_BOTS: [&str; 19] = [
+    "nightbot",
+    "streamelements",
+    "streamlabs",
+    "moobot",
+    "fossabot",
+    "wizebot",
+    "sery_bot",
+    "soundalerts",
+    "kofistreambot",
+    "tangiabot",
+    "frostytools",
+    "streamstickers",
+    "pokemoncommunitygame",
+    "botrixoficial",
+    "commanderroot",
+    "blerp",
+    "own3d",
+    "lumiastream",
+    "perkinazobot",
+];
+
 /// Bot-like names (`…bot`, `bot_…`), suggested for the blacklist.
 #[must_use]
 pub fn looks_like_bot(login: &str) -> bool {
