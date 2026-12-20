@@ -197,6 +197,13 @@ fn normalize_channel(typed: &str) -> String {
     name.trim_start_matches('@').to_lowercase()
 }
 
+/// `@BS97`, `bs97` or `https://www.twitch.tv/bs97` → `bs97`.
+fn normalize_channel(typed: &str) -> String {
+    let name = typed.trim().trim_end_matches('/');
+    let name = name.rsplit('/').next().unwrap_or(name);
+    name.trim_start_matches('@').to_lowercase()
+}
+
 #[cfg(test)]
 #[path = "state_tests.rs"]
 mod tests;
