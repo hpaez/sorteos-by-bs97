@@ -125,3 +125,27 @@ fn signing_in_adopts_the_streamers_channel_only_when_none_is_set() {
     state.adopt_channel("someone_else").unwrap();
     assert_eq!(state.channel(), "bs97");
 }
+
+#[test]
+fn the_settings_column_cannot_change_channel_or_language_and_is_normalized() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.set_channel("bs97").unwrap();
+    state.set_language(Some(Language::Es)).unwrap();
+
+    let edited = Settings {
+        channel: "someone_else".into(),
+        language: Some(Language::En),
+        prizes: 500,
+        keyword: "  ".into(),
+        subs_only: true,
+        ..state.giveaway_settings()
+    };
+    let saved = state.save_giveaway_settings(edited).unwrap();
+    assert_eq!(saved.channel, "bs97");
+    assert_eq!(saved.language, Some(Language::Es));
+    assert_eq!(saved.prizes, sorteo_core::settings::MAX_PRIZES);
+    assert_eq!(saved.keyword, sorteo_core::settings::DEFAULT_KEYWORD);
+    assert!(saved.subs_only);
+    assert_eq!(state.giveaway_settings(), saved);
+    assert_eq!(*state.store.saved.lock().unwrap(), Some(saved));
+}

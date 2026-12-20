@@ -88,3 +88,50 @@ setup-back = Volver
 setup-channel-title = Tu canal
 setup-channel-help = Escribe el nombre del canal cuyo chat debe leer la app. Puedes iniciar sesión más tarde.
 setup-save = Guardar
+
+## Columna de configuración
+
+settings-who = Quién participa
+settings-entry-active = Activos en el chat
+settings-entry-keyword = Palabra clave
+settings-window = Escribió en los últimos
+settings-window-all = Todo el stream
+settings-minutes = { $count } min
+settings-seconds = { $count } s
+settings-entry-active-hint = Participa cualquiera que haya escrito en el chat dentro de ese tiempo.
+settings-keyword = Palabra clave
+settings-keyword-anywhere = Contarla en cualquier parte del mensaje
+settings-entry-keyword-hint = Solo participa quien escriba { $keyword } mientras las inscripciones están abiertas.
+settings-prizes = Premios
+settings-prize-count = Cantidad de premios
+settings-dist-question = ¿Cómo se entregan los premios?
+settings-prize-names = Nombres de los premios (opcional, uno por línea)
+settings-rules = Reglas
+settings-luck = Suerte de subs: { $luck }×
+settings-subs-only = Solo suscriptores
+settings-no-owner = Excluir al streamer
+settings-no-mods = Excluir moderadores
+settings-exclude-prev = Excluir ganadores de sorteos anteriores
+settings-include-viewers = Incluir a quienes miran sin escribir
+settings-needs-sign-in = Inicia sesión con Twitch para usar esto.
+settings-announce = El bot anuncia en el chat
+settings-reply-time = Tiempo para responder
+settings-reply-unlimited = Sin límite
+
+## Modos de reparto (0 Single, 1 Normal, 2 Even, 3 Chaotic, 4 Biased)
+
+dist-0-title = Un ganador se lleva todo
+dist-0-short = todo para una persona
+dist-0-hint = Se sortea una sola persona y se lleva todos los premios. La suerte de subs sí cuenta.
+dist-1-title = Normal
+dist-1-short = ganadores distintos
+dist-1-hint = Cada premio va a una persona distinta y nadie gana dos veces. Todos tienen la misma probabilidad (salvo la suerte de subs, si la activas). Si hay más premios que participantes, sobran premios.
+dist-2-title = Paritario
+dist-2-short = reparto equitativo
+dist-2-hint = Reparte los premios de la forma más pareja posible: nadie recibe más de un premio de diferencia respecto de otro. Si hay más premios que participantes, todos ganan algo. Quién recibe los premios que sobran se decide al azar. No usa la suerte de subs.
+dist-3-title = Caótico
+dist-3-short = se puede repetir ganador
+dist-3-hint = Cada premio se sortea por separado entre todos los participantes. Una misma persona puede ganar varias veces, o incluso todos los premios. La suerte de subs sí cuenta.
+dist-4-title = Biased
+dist-4-short = más chances a los más activos
+dist-4-hint = Cada premio va a una persona distinta, pero quien participa más en el chat tiene más boletos: 1 boleto base más 1 por cada minuto distinto en que escribió (máximo 10). Escribir muchas veces en el mismo minuto no suma más, así que el spam no da ventaja. La suerte de subs multiplica esos boletos.

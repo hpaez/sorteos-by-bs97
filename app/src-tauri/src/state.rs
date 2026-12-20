@@ -84,6 +84,33 @@ impl<S: Store> AppState<S> {
         Ok(())
     }
 
+    /// The giveaway settings, as the settings column shows them.
+    pub fn giveaway_settings(&self) -> Settings {
+        self.settings().clone()
+    }
+
+    /// Saves what the settings column edits. The channel and the language keep their own
+    /// commands, so they are left as they are; values out of range are fixed. Returns the
+    /// settings as saved.
+    ///
+    /// # Errors
+    ///
+    /// The settings file couldn't be written; the change still applies until the app closes.
+    pub fn save_giveaway_settings(&self, edited: Settings) -> Result<Settings, StoreError> {
+        let mut saved = Settings::default();
+        self.update(|s| {
+            let mut next = Settings {
+                channel: std::mem::take(&mut s.channel),
+                language: s.language,
+                ..edited
+            };
+            next.normalize();
+            *s = next;
+            saved = s.clone();
+        })
+        .map(|()| saved)
+    }
+
     /// Changes the settings in memory first, then saves them.
     fn update(&self, change: impl FnOnce(&mut Settings)) -> Result<(), StoreError> {
         let mut settings = self.settings();

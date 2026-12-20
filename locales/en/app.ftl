@@ -90,3 +90,50 @@ setup-back = Back
 setup-channel-title = Your channel
 setup-channel-help = Type the name of the channel whose chat the app should read. You can sign in later.
 setup-save = Save
+
+## Settings column
+
+settings-who = Who takes part
+settings-entry-active = Active in chat
+settings-entry-keyword = Keyword
+settings-window = Chatted in the last
+settings-window-all = Whole stream
+settings-minutes = { $count } min
+settings-seconds = { $count } s
+settings-entry-active-hint = Anyone who chatted within that time takes part.
+settings-keyword = Keyword
+settings-keyword-anywhere = Count it anywhere in the message
+settings-entry-keyword-hint = Only people who type { $keyword } while entries are open take part.
+settings-prizes = Prizes
+settings-prize-count = Number of prizes
+settings-dist-question = How are prizes handed out?
+settings-prize-names = Prize names (optional, one per line)
+settings-rules = Rules
+settings-luck = Sub luck: { $luck }×
+settings-subs-only = Subscribers only
+settings-no-owner = Leave out the streamer
+settings-no-mods = Leave out moderators
+settings-exclude-prev = Leave out winners of earlier giveaways
+settings-include-viewers = Include people watching without chatting
+settings-needs-sign-in = Sign in with Twitch to use this.
+settings-announce = The bot announces in chat
+settings-reply-time = Time to reply
+settings-reply-unlimited = No limit
+
+## Prize modes (0 Single, 1 Normal, 2 Even, 3 Chaotic, 4 Biased)
+
+dist-0-title = One winner takes all
+dist-0-short = everything to one person
+dist-0-hint = One person is drawn and takes every prize. Sub luck counts.
+dist-1-title = Normal
+dist-1-short = different winners
+dist-1-hint = Each prize goes to a different person and nobody wins twice. Everyone has the same odds (except sub luck, if on). With more prizes than people, some prizes are left over.
+dist-2-title = Even
+dist-2-short = fair split
+dist-2-hint = Splits the prizes as evenly as possible: nobody gets more than one prize more than anyone else. With more prizes than people, everyone wins something; who gets the extra ones is random. Sub luck doesn't apply.
+dist-3-title = Chaotic
+dist-3-short = winners can repeat
+dist-3-hint = Each prize is drawn separately among everyone. The same person can win several times, or even every prize. Sub luck counts.
+dist-4-title = Biased
+dist-4-short = more chances for the most active
+dist-4-hint = Each prize goes to a different person, but those who chat more get more tickets: 1 base ticket plus 1 for each different minute they chatted (up to 10). Many messages in the same minute don't add more, so spam gives no edge. Sub luck multiplies those tickets.
