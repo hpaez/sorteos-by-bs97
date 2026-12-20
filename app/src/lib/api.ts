@@ -170,3 +170,43 @@ export const removeManual = (login: string): Promise<void> => invoke<void>("remo
 
 /** Forgets chat activity; hand-added people stay. */
 export const clearChat = (): Promise<void> => invoke<void>("clear_chat");
+
+/** Mirrors `round::Phase`. */
+export type Phase = "open" | "closed" | "drawing" | "revealed";
+
+/** Mirrors `round::Reply`. */
+export type Reply = "hidden" | "waiting" | "responded" | "late" | "noResponse";
+
+/** Mirrors `round::Winner`. */
+export interface Winner {
+  prize: string;
+  login: string;
+  display: string;
+  color: string;
+  chance: number;
+  reply: Reply;
+  /** Reply status in words, with the countdown; empty while hidden. */
+  replyText: string;
+  chat: string[];
+}
+
+/** Mirrors `round::Round`. */
+export interface Round {
+  phase: Phase;
+  /** Names for the drum animation. */
+  entrants: string[];
+  /** Pending winners while drawing, revealed winners afterwards. */
+  winners: Winner[];
+  notice: string | null;
+}
+
+export const round = (): Promise<Round> => invoke<Round>("round");
+
+/** Round commands; each resolves to the new round or rejects with a translated message. */
+export const closeEntries = (): Promise<Round> => invoke<Round>("close_entries");
+export const reopenEntries = (): Promise<Round> => invoke<Round>("reopen_entries");
+export const draw = (): Promise<Round> => invoke<Round>("draw");
+export const reveal = (): Promise<Round> => invoke<Round>("reveal");
+export const cancelDraw = (): Promise<Round> => invoke<Round>("cancel_draw");
+export const reroll = (login: string): Promise<Round> => invoke<Round>("reroll", { login });
+export const newRound = (): Promise<Round> => invoke<Round>("new_round");
