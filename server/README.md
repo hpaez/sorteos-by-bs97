@@ -34,7 +34,7 @@ mise run test      # Vitest, with a fake Twitch
 mise run deploy    # checks and tests, then wrangler deploy
 ```
 
-Without mise, use Node.js 24 and the matching `npm` scripts (`npm ci`, `npm run check`, `npm test`).
+Without mise, use Node.js 26 and the matching `npm` scripts (`npm ci`, `npm run check`, `npm test`).
 `package.json` lists the two dependencies allowed to run install scripts (`esbuild` and `workerd`,
 both needed by Wrangler) under `allowScripts`, so npm 11 doesn't skip them.
 

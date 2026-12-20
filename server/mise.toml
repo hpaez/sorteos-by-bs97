@@ -1,6 +1,6 @@
 # Tool versions for the bot server. `mise install` inside server/ sets them up.
 [tools]
-node = "24"
+node = "26"  # Active LTS; always use an LTS line
 
 [tasks.install]
 description = "Install dependencies exactly as locked"
