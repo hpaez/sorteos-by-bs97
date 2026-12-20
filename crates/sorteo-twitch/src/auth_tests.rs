@@ -144,3 +144,24 @@ async fn other_failures_are_reported() {
     let offline = DeviceLogin::with_base("cid", "http://127.0.0.1:9");
     assert_eq!(offline.owner("x").await, Err(AuthError::Network));
 }
+
+#[tokio::test]
+async fn refresh_sends_the_refresh_token() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/token"))
+        .and(body_string_contains("grant_type=refresh_token"))
+        .and(body_string_contains("refresh_token=old"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "new", "refresh_token": "next", "expires_in": 14000,
+            "scope": ["user:read:chat"], "token_type": "bearer"
+        })))
+        .mount(&server)
+        .await;
+    let login = DeviceLogin::with_base("cid", &server.uri());
+    let tokens = login.refresh("old").await.unwrap();
+    assert_eq!(
+        (tokens.access_token.as_str(), tokens.refresh_token.as_str()),
+        ("new", "next")
+    );
+}
