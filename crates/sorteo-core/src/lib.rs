@@ -4,6 +4,14 @@
 //! streamer's commands, and decides who takes part and who wins. That keeps it testable
 //! on its own with `cargo test`.
 
+pub mod models;
+pub mod settings;
+
+pub use models::{
+    ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
+};
+pub use settings::{DistMode, EntryMode, Language, Settings};
+
 /// App version, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
