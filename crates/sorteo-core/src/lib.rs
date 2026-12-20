@@ -9,6 +9,7 @@ pub mod models;
 pub mod random;
 pub mod rules;
 pub mod settings;
+pub mod tickets;
 
 pub use clock::{Clock, SystemClock};
 pub use models::{
