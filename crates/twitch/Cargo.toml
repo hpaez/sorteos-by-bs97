@@ -1,0 +1,24 @@
+[package]
+name = "sorteo-twitch"
+description = "Twitch adapters: chat (anonymous IRC and EventSub), sign-in, token refresh and Helix calls."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sorteo-core = { path = "../core" }
+tokio = { version = "1.54", features = ["rt", "sync", "time", "macros", "net"] }
+tokio-tungstenite = { version = "0.30", features = ["native-tls"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "form", "query"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.54", features = ["rt", "macros", "net", "time", "test-util"] }
+wiremock = "0.6"

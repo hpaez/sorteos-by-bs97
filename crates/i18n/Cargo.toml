@@ -11,7 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-sorteo-core = { path = "../sorteo-core" }
+sorteo-core = { path = "../core" }
 fluent-bundle = "0.16"
 unic-langid = { version = "0.9", features = ["macros"] }
 sys-locale = "0.3"

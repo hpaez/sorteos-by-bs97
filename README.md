@@ -8,10 +8,10 @@ The app itself is available in English and Spanish.
 
 ```
 crates/
-  sorteo-core/      Giveaway engine: entry rules, tickets, prize modes, rerolls (no Twitch, no UI)
-  sorteo-i18n/      User-facing text in English and Spanish, from locales/{en,es}/app.ftl (Project Fluent)
-  sorteo-twitch/    Twitch chat (anonymous IRC so far), sign-in and API calls
-  sorteo-storage/   Settings, blacklist and history as JSON in %AppData%\SorteosByBS97, same files as the C# version
+  core/             Giveaway engine: entry rules, tickets, prize modes, rerolls (no Twitch, no UI)
+  i18n/             User-facing text in English and Spanish, from locales/{en,es}/app.ftl (Project Fluent)
+  twitch/           Twitch chat (anonymous IRC and EventSub), sign-in, API calls and the bot server client
+  storage/          Settings, blacklist and history as JSON in %AppData%\SorteosByBS97, same files as the C# version
 server/            Cloudflare Worker that keeps the Twitch client secret (see server/README.md)
 .github/workflows/  Build and test on Windows (Rust) and Linux (Worker) for every pull request
 ```

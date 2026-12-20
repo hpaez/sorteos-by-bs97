@@ -25,6 +25,9 @@ implements a port. Dependencies only point inwards.
 | `app` | Composition root and UI | Wires adapters into the engine, exposes Tauri commands, renders the window | everything above |
 | `server/` | Separate deployable | Keeps the client secret, refreshes tokens, posts bot announcements | Twitch only |
 
+Each crate lives in `crates/<name>` without the prefix (`crates/core` holds `sorteo-core`). The package
+names keep it because a crate called `core` would clash with Rust's built-in `core` library.
+
 ## Rules
 
 - **The domain never formats text for people.** It returns typed values and error enums
