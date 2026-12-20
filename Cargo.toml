@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/sorteo-core", "crates/sorteo-i18n", "crates/sorteo-storage"]
+members = ["crates/sorteo-core", "crates/sorteo-i18n", "crates/sorteo-storage", "crates/sorteo-twitch"]
 
 [workspace.package]
 version = "3.0.0-dev"
