@@ -33,13 +33,11 @@ jobs:
         working-directory: server
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: jdx/mise-action@v5
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: server/package-lock.json
-      - run: npm ci
+          working_directory: server
+      - run: mise run install
       - name: Type check
-        run: npm run check
+        run: mise run check
       - name: Tests
-        run: npm test
+        run: mise run test

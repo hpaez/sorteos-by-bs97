@@ -23,12 +23,20 @@ language; the server never changes it.
 
 ## Develop
 
+The Node.js version is pinned in `mise.toml`. With [mise](https://mise.jdx.dev):
+
 ```sh
 cd server
-npm ci
-npm run check   # TypeScript
-npm test        # Vitest, with a fake Twitch
+mise install       # the pinned Node.js
+mise run install   # npm ci
+mise run check     # TypeScript
+mise run test      # Vitest, with a fake Twitch
+mise run deploy    # checks and tests, then wrangler deploy
 ```
+
+Without mise, use Node.js 24 and the matching `npm` scripts (`npm ci`, `npm run check`, `npm test`).
+`package.json` lists the two dependencies allowed to run install scripts (`esbuild` and `workerd`,
+both needed by Wrangler) under `allowScripts`, so npm 11 doesn't skip them.
 
 ## Deploy (once, by the app owner)
 
