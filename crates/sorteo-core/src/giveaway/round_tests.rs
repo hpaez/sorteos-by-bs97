@@ -3,6 +3,7 @@ use super::*;
 use crate::clock::Clock;
 use crate::giveaway::WINNER_CHAT_LIMIT;
 use crate::models::{DrawResult, HistoryEntry};
+use crate::reroll::RerollError;
 use crate::settings::{EntryMode, Settings};
 
 #[test]
@@ -98,4 +99,24 @@ fn new_round_archives_and_keeps_the_history_short() {
     }
     assert_eq!(g.history.len(), HISTORY_LIMIT);
     assert!(g.previous_winners.contains("ana"));
+}
+
+#[test]
+fn reroll_replaces_a_silent_winner_with_a_fresh_countdown() {
+    let (mut g, clock) = giveaway(Settings::default());
+    chat(&mut g, &clock, "ana", "hola");
+    chat(&mut g, &clock, "beto", "hola");
+    g.begin_draw().unwrap();
+    g.reveal().unwrap();
+    let first = g.results()[0].login.clone();
+    clock.advance(61_000);
+    let names = g.reroll(&first).unwrap();
+    assert_eq!(names.len(), 1);
+    assert_ne!(g.results()[0].login, first);
+    assert_eq!(g.results()[0].at, clock.now());
+    let second = g.results()[0].login.clone();
+    assert_eq!(
+        g.reroll(&second),
+        Err(CommandError::Reroll(RerollError::NoOtherEntrants))
+    );
 }

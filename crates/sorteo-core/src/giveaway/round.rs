@@ -3,6 +3,7 @@
 use super::{CommandError, Giveaway, RoundState, collect_entrants};
 use crate::models::{DrawResult, HistoryEntry, HistoryItem, PrizeLabel};
 use crate::modes::{self, Outcome};
+use crate::reroll;
 use crate::rules::EntryContext;
 
 /// Finished rounds kept in the history.
@@ -81,6 +82,34 @@ impl Giveaway {
             RoundState::Revealed { closed_at }
         };
         Ok(())
+    }
+
+    /// Draws someone else for every prize `login` won (for example, they didn't reply).
+    /// Returns the display names of the new winners.
+    ///
+    /// # Errors
+    ///
+    /// `DrawInProgress` while a draw is pending, or [`CommandError::Reroll`] when nobody fits.
+    pub fn reroll(&mut self, login: &str) -> Result<Vec<String>, CommandError> {
+        self.ensure_not_drawing()?;
+        let entrants = collect_entrants(&self.users, &self.context());
+        let replacements = reroll::reroll(
+            login,
+            &self.results,
+            &entrants,
+            self.settings.dist,
+            self.rng.as_mut(),
+        )?;
+        let now = self.clock.now();
+        let mut names: Vec<String> = Vec::new();
+        for (i, mut r) in replacements {
+            r.at = now;
+            if !names.contains(&r.display) {
+                names.push(r.display.clone());
+            }
+            self.results[i] = r;
+        }
+        Ok(names)
     }
 
     /// Archives the round and opens a new one.
