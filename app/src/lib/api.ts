@@ -190,6 +190,19 @@ export interface Winner {
   chat: string[];
 }
 
+/** Mirrors `round::Card`: one winner and everything they won this round. */
+export interface Card {
+  login: string;
+  display: string;
+  color: string;
+  count: number;
+  namedPrizes: string[];
+  chance: number;
+  reply: Reply;
+  replyText: string;
+  chat: string[];
+}
+
 /** Mirrors `round::Round`. */
 export interface Round {
   phase: Phase;
@@ -197,6 +210,10 @@ export interface Round {
   entrants: string[];
   /** Pending winners while drawing, revealed winners afterwards. */
   winners: Winner[];
+  /** Revealed winners grouped by person, most prizes first. */
+  cards: Card[];
+  /** The "Copy for chat" line; empty until revealed. */
+  announcement: string;
   notice: string | null;
 }
 

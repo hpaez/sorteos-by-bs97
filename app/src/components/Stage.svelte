@@ -6,6 +6,7 @@
     closeEntries,
     draw,
     newRound,
+    reroll,
     onParticipantsChanged,
     reopenEntries,
     reveal,
@@ -15,8 +16,16 @@
   } from "../lib/api";
   import { nextName, sleep, spinDelays } from "../lib/drum";
   import { t } from "../lib/i18n";
+  import WinnerCards from "./WinnerCards.svelte";
 
-  let current = $state<Round>({ phase: "open", entrants: [], winners: [], notice: null });
+  let current = $state<Round>({
+    phase: "open",
+    entrants: [],
+    winners: [],
+    cards: [],
+    announcement: "",
+    notice: null,
+  });
   /** Winners the drum has already stopped on during this draw. */
   let landed = $state<Winner[]>([]);
   let flashing = $state("");
@@ -25,7 +34,6 @@
   let error = $state("");
 
   const animating = $derived(current.phase === "drawing");
-  const shownWinners = $derived(animating ? landed : current.winners);
 
   const refresh = async (): Promise<void> => {
     if (!busy) current = await loadRound();
@@ -106,16 +114,22 @@
     {/if}
   </div>
 
-  {#if shownWinners.length > 0}
+  {#if animating && landed.length > 0}
     <ol class="winners">
-      {#each shownWinners as winner, i (i)}
+      {#each landed as winner, i (i)}
         <li>
           <span class="prize">{winner.prize}</span>
           <strong style:color={winner.color || null}>{winner.display}</strong>
-          <span class="hint">{winner.replyText}</span>
         </li>
       {/each}
     </ol>
+  {:else if current.phase === "revealed"}
+    <WinnerCards
+      cards={current.cards}
+      announcement={current.announcement}
+      {busy}
+      onReroll={(login) => run(() => reroll(login))}
+    />
   {/if}
 
   <div class="actions">
