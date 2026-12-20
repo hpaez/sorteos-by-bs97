@@ -58,6 +58,26 @@ pub struct Winner {
     pub chat: Vec<String>,
 }
 
+/// One winner's card: everything they won in this round, grouped.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Card {
+    pub login: String,
+    pub display: String,
+    pub color: String,
+    /// How many prizes they won.
+    pub count: usize,
+    /// The prizes the streamer named; numbered ones are left out.
+    pub named_prizes: Vec<String>,
+    /// Chance they had of winning their first prize, 0 to 1.
+    pub chance: f64,
+    pub reply: Reply,
+    /// The reply status in words, with the countdown and how many people they replaced.
+    pub reply_text: String,
+    /// Their latest messages since winning.
+    pub chat: Vec<String>,
+}
+
 /// Everything the giveaway screen needs.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -67,6 +87,10 @@ pub struct Round {
     pub entrants: Vec<String>,
     /// While drawing: the pending winners (the drum lands on them). Afterwards: the winners.
     pub winners: Vec<Winner>,
+    /// Revealed winners grouped by person, most prizes first; empty until revealed.
+    pub cards: Vec<Card>,
+    /// The "Copy for chat" line; empty until revealed.
+    pub announcement: String,
     /// Something to tell the streamer, such as fewer prizes given than asked for.
     pub notice: Option<String>,
 }
@@ -104,10 +128,35 @@ pub fn view(g: &Giveaway, text: &Translator, now: Millis) -> Round {
         .map(|e| e.user.display.clone())
         .collect();
     entrants.sort_unstable_by_key(|d| d.to_lowercase());
+    let revealed = phase == Phase::Revealed;
+    let groups = if revealed {
+        winners::ranked(g.results())
+    } else {
+        Vec::new()
+    };
+    let cards = groups
+        .iter()
+        .map(|w| {
+            let response = w.response(respond_sec, now);
+            Card {
+                login: w.login.to_owned(),
+                display: w.display.to_owned(),
+                color: w.color.to_owned(),
+                count: w.count,
+                named_prizes: w.named_prizes.iter().map(|&p| p.to_owned()).collect(),
+                chance: w.chance,
+                reply: response.into(),
+                reply_text: text.response(response, w.rerolls),
+                chat: w.chat.to_vec(),
+            }
+        })
+        .collect();
     Round {
         phase,
         entrants,
         winners: results.iter().map(winner).collect(),
+        cards,
+        announcement: text.winners_announcement(&winners::group(g.results())),
         notice,
     }
 }

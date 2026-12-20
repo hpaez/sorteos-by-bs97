@@ -190,3 +190,7 @@ stage-draw-again = Draw again
 stage-new-round = New giveaway
 stage-skip = Skip animation
 stage-empty = The drum is empty. Wait for chat or add people by hand.
+winner-chance = { NUMBER($chance, maximumFractionDigits: 1) }% chance
+winner-reroll = Reroll
+winner-copy = Copy for chat
+winner-copied = Copied ✓

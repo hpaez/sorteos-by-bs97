@@ -188,3 +188,7 @@ stage-draw-again = Sortear de nuevo
 stage-new-round = Nuevo sorteo
 stage-skip = Saltar animación
 stage-empty = La tómbola está vacía. Espera al chat o agrega personas a mano.
+winner-chance = { NUMBER($chance, maximumFractionDigits: 1) }% de probabilidad
+winner-reroll = Volver a sortear
+winner-copy = Copiar para el chat
+winner-copied = Copiado ✓
