@@ -105,3 +105,23 @@ fn load_problems_are_kept_to_show() {
             .contains("history.json")
     );
 }
+
+#[test]
+fn channels_are_saved_normalized() {
+    let state = AppState::load(MemoryStore::default(), None);
+    assert_eq!(state.channel(), "");
+    for typed in ["@BS97", " bs97 ", "https://www.twitch.tv/BS97/"] {
+        assert_eq!(state.set_channel(typed), Ok("bs97".into()));
+    }
+    let saved = state.store.saved.lock().unwrap().clone().unwrap();
+    assert_eq!(saved.channel, "bs97");
+}
+
+#[test]
+fn signing_in_adopts_the_streamers_channel_only_when_none_is_set() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.adopt_channel("BS97").unwrap();
+    assert_eq!(state.channel(), "bs97");
+    state.adopt_channel("someone_else").unwrap();
+    assert_eq!(state.channel(), "bs97");
+}

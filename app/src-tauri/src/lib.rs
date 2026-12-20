@@ -2,10 +2,12 @@
 //! Nothing below this crate knows about Tauri.
 
 mod commands;
+mod sign_in;
 mod state;
 
-use sorteo_storage::JsonStore;
+use sorteo_storage::{JsonStore, KeyringVault};
 
+use crate::sign_in::SignIn;
 use crate::state::AppState;
 
 /// Starts the app. Panics only if the window can't be created at all.
@@ -16,11 +18,22 @@ use crate::state::AppState;
 pub fn run() {
     let store = JsonStore::open_default().expect("the settings folder in %AppData% is usable");
     let state = AppState::load(store, sorteo_i18n::system_locale());
+    // Without Credential Manager the app still works; the sign-in lasts until it closes.
+    let vault = KeyringVault::for_platform()
+        .or_else(|_| KeyringVault::in_memory())
+        .expect("an in-memory credential store can always be created");
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(state)
+        .manage(SignIn::for_app(vault))
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
-            commands::set_language
+            commands::set_language,
+            commands::set_channel,
+            commands::signed_in_user,
+            commands::sign_in_start,
+            commands::sign_in_finish,
+            commands::sign_out
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");

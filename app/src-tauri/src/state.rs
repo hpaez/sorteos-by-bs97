@@ -51,12 +51,44 @@ impl<S: Store> AppState<S> {
     ///
     /// The settings file couldn't be written; the choice still applies until the app closes.
     pub fn set_language(&self, language: Option<Language>) -> Result<Language, StoreError> {
-        let saved = {
-            let mut settings = self.settings();
-            settings.language = language;
-            self.store.save_settings(&settings)
-        };
-        saved.map(|()| self.language())
+        self.update(|s| s.language = language)
+            .map(|()| self.language())
+    }
+
+    /// The channel whose chat is read. Empty until the first-run setup.
+    pub fn channel(&self) -> String {
+        self.settings().channel.clone()
+    }
+
+    /// Saves the channel, written as the streamer typed it (`@Name`, `name`, or the channel's
+    /// address); returns it normalized.
+    ///
+    /// # Errors
+    ///
+    /// The settings file couldn't be written; the channel still applies until the app closes.
+    pub fn set_channel(&self, typed: &str) -> Result<String, StoreError> {
+        let channel = normalize_channel(typed);
+        self.update(|s| s.channel.clone_from(&channel))
+            .map(|()| channel)
+    }
+
+    /// After signing in: the streamer's own channel, unless one was already chosen.
+    ///
+    /// # Errors
+    ///
+    /// The settings file couldn't be written.
+    pub fn adopt_channel(&self, login: &str) -> Result<(), StoreError> {
+        if self.channel().is_empty() {
+            self.set_channel(login)?;
+        }
+        Ok(())
+    }
+
+    /// Changes the settings in memory first, then saves them.
+    fn update(&self, change: impl FnOnce(&mut Settings)) -> Result<(), StoreError> {
+        let mut settings = self.settings();
+        change(&mut settings);
+        self.store.save_settings(&settings)
     }
 
     fn settings(&self) -> std::sync::MutexGuard<'_, Settings> {
@@ -65,6 +97,13 @@ impl<S: Store> AppState<S> {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
+}
+
+/// `@BS97`, `bs97` or `https://www.twitch.tv/bs97` → `bs97`.
+fn normalize_channel(typed: &str) -> String {
+    let name = typed.trim().trim_end_matches('/');
+    let name = name.rsplit('/').next().unwrap_or(name);
+    name.trim_start_matches('@').to_lowercase()
 }
 
 #[cfg(test)]
