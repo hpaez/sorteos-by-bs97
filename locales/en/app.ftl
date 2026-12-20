@@ -194,3 +194,5 @@ winner-chance = { NUMBER($chance, maximumFractionDigits: 1) }% chance
 winner-reroll = Reroll
 winner-copy = Copy for chat
 winner-copied = Copied ✓
+demo-start = Try a demo
+demo-running = Demo: made-up viewers are chatting

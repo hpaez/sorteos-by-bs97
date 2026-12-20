@@ -35,6 +35,10 @@
 
   const animating = $derived(current.phase === "drawing");
 
+  const refresh = async (): Promise<void> => {
+    if (!busy) current = await loadRound();
+  };
+
   onMount(() => {
     void refresh();
     const stop = onParticipantsChanged(() => void refresh());
