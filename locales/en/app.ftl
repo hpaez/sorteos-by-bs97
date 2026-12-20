@@ -120,6 +120,19 @@ settings-announce = The bot announces in chat
 settings-reply-time = Time to reply
 settings-reply-unlimited = No limit
 
+## Blacklist and history
+
+blacklist-title = Blacklist ({ $count })
+blacklist-empty = Nobody is blocked.
+blacklist-remove = Remove selected
+blacklist-restore-bots = Restore known bots
+blacklist-bots-restored = Known bots added to the blacklist.
+blacklist-placeholder = name1, name2…
+blacklist-block = Block
+blacklist-invalid = Not valid Twitch names, left out: { $names }
+history-title = History
+history-empty = No giveaways yet.
+
 ## Prize modes (0 Single, 1 Normal, 2 Even, 3 Chaotic, 4 Biased)
 
 dist-0-title = One winner takes all

@@ -1,7 +1,9 @@
 //! What the app keeps while it runs. Only Rust changes it; the window asks through commands.
 
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use sorteo_core::models::HistoryEntry;
+use sorteo_core::rules::{DEFAULT_BOTS, parse_names};
 use sorteo_core::settings::{Language, Settings};
 use sorteo_core::storage::{Store, StoreError};
 use sorteo_i18n::{Translator, pick_language};
@@ -10,6 +12,9 @@ use sorteo_i18n::{Translator, pick_language};
 pub struct AppState<S> {
     store: S,
     settings: Mutex<Settings>,
+    /// Sorted, without repeats.
+    blacklist: Mutex<Vec<String>>,
+    history: Vec<HistoryEntry>,
     system_locale: Option<String>,
     load_errors: Vec<StoreError>,
 }
@@ -21,6 +26,8 @@ impl<S: Store> AppState<S> {
         Self {
             store,
             settings: Mutex::new(loaded.state.settings),
+            blacklist: Mutex::new(sorted(loaded.state.blacklist)),
+            history: loaded.state.history,
             system_locale,
             load_errors: loaded.errors,
         }
@@ -111,6 +118,55 @@ impl<S: Store> AppState<S> {
         .map(|()| saved)
     }
 
+    /// The blacklist, sorted.
+    pub fn blacklist(&self) -> Vec<String> {
+        lock(&self.blacklist).clone()
+    }
+
+    /// Adds the names typed by the streamer (spaces, commas or semicolons between them).
+    /// Returns the names that aren't valid Twitch logins, which are left out.
+    ///
+    /// # Errors
+    ///
+    /// The blacklist file couldn't be written; the change still applies until the app closes.
+    pub fn block(&self, typed: &str) -> Result<Vec<String>, StoreError> {
+        let (valid, invalid) = parse_names(typed);
+        self.change_blacklist(|list| list.extend(valid))
+            .map(|()| invalid)
+    }
+
+    /// Removes these names.
+    ///
+    /// # Errors
+    ///
+    /// The blacklist file couldn't be written.
+    pub fn unblock(&self, names: &[String]) -> Result<(), StoreError> {
+        self.change_blacklist(|list| list.retain(|n| !names.contains(n)))
+    }
+
+    /// Adds back the well-known chat bots.
+    ///
+    /// # Errors
+    ///
+    /// The blacklist file couldn't be written.
+    pub fn restore_bots(&self) -> Result<(), StoreError> {
+        self.change_blacklist(|list| list.extend(DEFAULT_BOTS.map(str::to_owned)))
+    }
+
+    /// Past giveaways, newest first.
+    pub fn history(&self) -> Vec<HistoryEntry> {
+        let mut history = self.history.clone();
+        history.sort_by_key(|e| std::cmp::Reverse(e.at));
+        history
+    }
+
+    fn change_blacklist(&self, change: impl FnOnce(&mut Vec<String>)) -> Result<(), StoreError> {
+        let mut list = lock(&self.blacklist);
+        change(&mut list);
+        *list = sorted(std::mem::take(&mut *list));
+        self.store.save_blacklist(&list)
+    }
+
     /// Changes the settings in memory first, then saves them.
     fn update(&self, change: impl FnOnce(&mut Settings)) -> Result<(), StoreError> {
         let mut settings = self.settings();
@@ -118,12 +174,20 @@ impl<S: Store> AppState<S> {
         self.store.save_settings(&settings)
     }
 
-    fn settings(&self) -> std::sync::MutexGuard<'_, Settings> {
-        // A panic while holding the lock leaves plain data behind; keep using it.
-        self.settings
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    fn settings(&self) -> MutexGuard<'_, Settings> {
+        lock(&self.settings)
     }
+}
+
+/// A panic while holding a lock leaves plain data behind; keep using it.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn sorted(mut names: Vec<String>) -> Vec<String> {
+    names.sort();
+    names.dedup();
+    names
 }
 
 /// `@BS97`, `bs97` or `https://www.twitch.tv/bs97` → `bs97`.

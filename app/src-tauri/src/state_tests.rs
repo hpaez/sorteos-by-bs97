@@ -9,6 +9,9 @@ use super::*;
 #[derive(Default)]
 struct MemoryStore {
     start: Settings,
+    start_blacklist: Vec<String>,
+    history: Vec<HistoryEntry>,
+    saved_blacklist: Mutex<Option<Vec<String>>>,
     saved: Mutex<Option<Settings>>,
     broken: bool,
     load_errors: Vec<StoreError>,
@@ -19,6 +22,8 @@ impl Store for MemoryStore {
         Loaded {
             state: SavedState {
                 settings: self.start.clone(),
+                blacklist: self.start_blacklist.clone(),
+                history: self.history.clone(),
                 ..SavedState::default()
             },
             errors: self.load_errors.clone(),
@@ -34,7 +39,8 @@ impl Store for MemoryStore {
         *self.saved.lock().unwrap() = Some(settings.clone());
         Ok(())
     }
-    fn save_blacklist(&self, _: &[String]) -> Result<(), StoreError> {
+    fn save_blacklist(&self, blacklist: &[String]) -> Result<(), StoreError> {
+        *self.saved_blacklist.lock().unwrap() = Some(blacklist.to_vec());
         Ok(())
     }
     fn save_manual(&self, _: &[ManualUser]) -> Result<(), StoreError> {
@@ -148,4 +154,45 @@ fn the_settings_column_cannot_change_channel_or_language_and_is_normalized() {
     assert!(saved.subs_only);
     assert_eq!(state.giveaway_settings(), saved);
     assert_eq!(*state.store.saved.lock().unwrap(), Some(saved));
+}
+
+#[test]
+fn blocking_adds_valid_names_sorted_and_reports_the_rest() {
+    let store = MemoryStore {
+        start_blacklist: vec!["nightbot".into()],
+        ..MemoryStore::default()
+    };
+    let state = AppState::load(store, None);
+    let invalid = state.block("@Zeta, alfa; not-valid nightbot").unwrap();
+    assert_eq!(invalid, ["not-valid"]);
+    assert_eq!(state.blacklist(), ["alfa", "nightbot", "zeta"]);
+    let saved = state.store.saved_blacklist.lock().unwrap().clone().unwrap();
+    assert_eq!(saved, state.blacklist());
+}
+
+#[test]
+fn unblocking_and_restoring_the_known_bots() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.block("ana nightbot").unwrap();
+    state.unblock(&["nightbot".into()]).unwrap();
+    assert_eq!(state.blacklist(), ["ana"]);
+    state.restore_bots().unwrap();
+    let list = state.blacklist();
+    assert!(list.contains(&"nightbot".to_owned()) && list.contains(&"ana".to_owned()));
+    assert_eq!(list.len(), sorteo_core::rules::DEFAULT_BOTS.len() + 1);
+}
+
+#[test]
+fn history_comes_newest_first() {
+    let entry = |at| HistoryEntry {
+        at,
+        ..HistoryEntry::default()
+    };
+    let store = MemoryStore {
+        history: vec![entry(1), entry(3), entry(2)],
+        ..MemoryStore::default()
+    };
+    let state = AppState::load(store, None);
+    let order: Vec<_> = state.history().iter().map(|e| e.at).collect();
+    assert_eq!(order, [3, 2, 1]);
 }

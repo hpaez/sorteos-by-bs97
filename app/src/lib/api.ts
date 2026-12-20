@@ -91,3 +91,24 @@ export const giveawaySettings = (): Promise<Settings> => invoke<Settings>("givea
 /** Saves; resolves to the settings as saved (out-of-range values fixed). */
 export const saveGiveawaySettings = (settings: Settings): Promise<Settings> =>
   invoke<Settings>("save_giveaway_settings", { settings });
+
+export const blacklist = (): Promise<string[]> => invoke<string[]>("blacklist");
+
+/** Blocks the typed names; resolves to the ones that aren't valid Twitch logins. */
+export const block = (names: string): Promise<string[]> => invoke<string[]>("block", { names });
+
+export const unblock = (names: string[]): Promise<void> => invoke<void>("unblock", { names });
+
+/** Adds back the well-known chat bots. */
+export const restoreBots = (): Promise<void> => invoke<void>("restore_bots");
+
+/** Mirrors `sorteo_core::models::HistoryEntry` as saved in history.json. */
+export interface HistoryEntry {
+  /** Unix milliseconds. */
+  At: number;
+  Channel: string;
+  Items: { Prize: string; Display: string }[];
+}
+
+/** Past giveaways, newest first. */
+export const history = (): Promise<HistoryEntry[]> => invoke<HistoryEntry[]>("history");

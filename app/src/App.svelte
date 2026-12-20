@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import BlacklistPanel from "./components/BlacklistPanel.svelte";
+  import HistoryPanel from "./components/HistoryPanel.svelte";
   import SettingsColumn from "./components/SettingsColumn.svelte";
   import Setup from "./components/Setup.svelte";
   import {
@@ -80,8 +82,14 @@
       {/if}
     </div>
     <div class="columns">
-      <SettingsColumn signedIn={user !== null} />
-      <section class="placeholder">{$t("ui-coming-soon")}</section>
+      <div class="stack">
+        <SettingsColumn signedIn={user !== null} />
+        <BlacklistPanel />
+      </div>
+      <div class="stack">
+        <section class="placeholder">{$t("ui-coming-soon")}</section>
+        <HistoryPanel />
+      </div>
     </div>
   {/if}
 </main>
@@ -101,6 +109,11 @@
     grid-template-columns: minmax(18rem, 22rem) 1fr;
     gap: 1.25rem;
     align-items: start;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
   .placeholder {
     padding: 2rem;
