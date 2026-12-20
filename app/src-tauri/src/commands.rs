@@ -5,7 +5,7 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use serde::Serialize;
-use sorteo_core::settings::Language;
+use sorteo_core::settings::{Language, Settings};
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
@@ -118,4 +118,22 @@ pub async fn sign_in_finish(state: Shared<'_>, twitch: Twitch<'_>) -> Result<Str
 pub async fn sign_out(twitch: Twitch<'_>) -> Result<(), ()> {
     twitch.sign_out().await;
     Ok(())
+}
+
+/// The giveaway settings for the settings column (same JSON as `settings.json`).
+#[tauri::command]
+pub fn giveaway_settings(state: Shared<'_>) -> Settings {
+    state.giveaway_settings()
+}
+
+/// Saves the settings column; returns the settings as saved (values out of range fixed).
+///
+/// # Errors
+///
+/// The settings file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn save_giveaway_settings(state: Shared<'_>, settings: Settings) -> Result<Settings, String> {
+    state
+        .save_giveaway_settings(settings)
+        .map_err(|e| state.translator().store_error(e))
 }

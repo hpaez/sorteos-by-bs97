@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import SettingsColumn from "./components/SettingsColumn.svelte";
   import Setup from "./components/Setup.svelte";
   import {
     appInfo,
@@ -69,15 +70,42 @@
   {#if loaded && !channel}
     <Setup onDone={setupDone} />
   {:else if loaded}
-    <p>{$t("ui-reading-channel", { channel })}</p>
-    {#if user}
-      <p>
-        {$t("ui-signed-in-as", { login: user })}
-        <button onclick={leave}>{$t("ui-sign-out")}</button>
-      </p>
-    {/if}
-    <p>{$t("ui-coming-soon")}</p>
+    <div class="status">
+      <span>{$t("ui-reading-channel", { channel })}</span>
+      {#if user}
+        <span>
+          {$t("ui-signed-in-as", { login: user })}
+          <button onclick={leave}>{$t("ui-sign-out")}</button>
+        </span>
+      {/if}
+    </div>
+    <div class="columns">
+      <SettingsColumn signedIn={user !== null} />
+      <section class="placeholder">{$t("ui-coming-soon")}</section>
+    </div>
   {/if}
 </main>
 
 <footer>{$t("ui-version", { version })}</footer>
+
+<style>
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    color: #adadb8;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(18rem, 22rem) 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .placeholder {
+    padding: 2rem;
+    border-radius: 10px;
+    background: #1f1f23;
+    color: #adadb8;
+  }
+</style>

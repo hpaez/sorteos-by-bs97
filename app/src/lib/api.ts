@@ -56,3 +56,38 @@ export const signOut = (): Promise<void> => invoke<void>("sign_out");
 
 /** Opens Twitch's activation page in the default browser (the only address allowed). */
 export const openActivation = (uri: string): Promise<void> => openUrl(uri);
+
+/** Who can enter: 0 = active in chat, 1 = keyword (numbers as saved by version 2.1). */
+export type EntryMode = 0 | 1;
+/** How prizes are handed out: 0 Single, 1 Normal, 2 Even, 3 Chaotic, 4 Biased. */
+export type DistMode = 0 | 1 | 2 | 3 | 4;
+
+/** Mirrors `sorteo_core::settings::Settings` as saved in settings.json. */
+export interface Settings {
+  Channel: string;
+  Entry: EntryMode;
+  /** Minutes of activity that count; 0 = the whole stream. */
+  WindowMin: number;
+  Keyword: string;
+  KeywordAnywhere: boolean;
+  Prizes: number;
+  /** One per line. */
+  PrizeNames: string;
+  Dist: DistMode;
+  Luck: number;
+  SubsOnly: boolean;
+  NoMods: boolean;
+  NoOwner: boolean;
+  ExcludePrev: boolean;
+  IncludeViewers: boolean;
+  /** Seconds a winner has to reply; 0 = no limit. */
+  RespondSec: number;
+  Announce: boolean;
+  Language: Language | null;
+}
+
+export const giveawaySettings = (): Promise<Settings> => invoke<Settings>("giveaway_settings");
+
+/** Saves; resolves to the settings as saved (out-of-range values fixed). */
+export const saveGiveawaySettings = (settings: Settings): Promise<Settings> =>
+  invoke<Settings>("save_giveaway_settings", { settings });

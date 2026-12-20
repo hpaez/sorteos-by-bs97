@@ -33,7 +33,9 @@ pub fn run() {
             commands::signed_in_user,
             commands::sign_in_start,
             commands::sign_in_finish,
-            commands::sign_out
+            commands::sign_out,
+            commands::giveaway_settings,
+            commands::save_giveaway_settings
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");
