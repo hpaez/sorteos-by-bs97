@@ -113,3 +113,17 @@ async fn refusals_are_reported() {
     );
     assert_eq!(helix.user("nadie").await, Ok(None));
 }
+
+#[tokio::test]
+async fn subscribe_posts_the_json_body() {
+    let server = MockServer::start().await;
+    let body = crate::eventsub::chat_subscription("10", "42", "s1");
+    Mock::given(method("POST"))
+        .and(path("/eventsub/subscriptions"))
+        .and(wiremock::matchers::body_json(&body))
+        .respond_with(ResponseTemplate::new(202).set_body_json(json!({"data": [], "total": 1})))
+        .mount(&server)
+        .await;
+    let helix = Helix::with_base("cid", Tokens::default(), &server.uri());
+    assert_eq!(helix.subscribe(&body).await, Ok(()));
+}

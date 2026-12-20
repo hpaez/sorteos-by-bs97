@@ -163,11 +163,38 @@ impl<T: TokenSource> Helix<T> {
         Ok(all)
     }
 
-    /// GET with the app's headers; on 401, gets a new token and tries once more.
+    /// Creates an `EventSub` subscription (`POST /eventsub/subscriptions`).
+    ///
+    /// # Errors
+    ///
+    /// See [`HelixError`].
+    pub async fn subscribe(&self, body: &serde_json::Value) -> Result<(), HelixError> {
+        let _: serde_json::Value = self
+            .send(
+                reqwest::Method::POST,
+                "/eventsub/subscriptions",
+                &[],
+                Some(body),
+            )
+            .await?;
+        Ok(())
+    }
+
     async fn get<R: serde::de::DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, &str)],
+    ) -> Result<R, HelixError> {
+        self.send(reqwest::Method::GET, path, query, None).await
+    }
+
+    /// Sends with the app's headers; on 401, gets a new token and tries once more.
+    async fn send<R: serde::de::DeserializeOwned>(
+        &self,
+        method: reqwest::Method,
+        path: &str,
+        query: &[(&str, &str)],
+        body: Option<&serde_json::Value>,
     ) -> Result<R, HelixError> {
         let mut token = self
             .tokens
@@ -175,15 +202,16 @@ impl<T: TokenSource> Helix<T> {
             .await
             .map_err(HelixError::Session)?;
         for attempt in 0..2 {
-            let response = self
+            let mut request = self
                 .http
-                .get(format!("{}{path}", self.base))
+                .request(method.clone(), format!("{}{path}", self.base))
                 .query(query)
                 .header("Client-Id", &self.client_id)
-                .bearer_auth(&token)
-                .send()
-                .await
-                .map_err(|_| HelixError::Network)?;
+                .bearer_auth(&token);
+            if let Some(body) = body {
+                request = request.json(body);
+            }
+            let response = request.send().await.map_err(|_| HelixError::Network)?;
             let status = response.status();
             let body = response.bytes().await.map_err(|_| HelixError::Network)?;
             if status.is_success() {
