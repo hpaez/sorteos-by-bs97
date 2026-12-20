@@ -76,6 +76,11 @@ fn apply(app: &AppHandle, update: ChatUpdate) {
     // Emitting only fails when no window listens, which is harmless.
     match update {
         ChatUpdate::Status(status) => {
+            if matches!(status, ChatStatus::ChannelNotFound | ChatStatus::Refused) {
+                let text = state.translator();
+                let channel = state.channel();
+                state.report(text.chat_failed(&channel, status == ChatStatus::ChannelNotFound));
+            }
             let _ = app.emit(CHAT_STATUS, Status::from(status));
         }
         ChatUpdate::Message(message) => {

@@ -15,12 +15,15 @@ use sorteo_core::settings::{Language, Settings};
 use sorteo_core::storage::{Store, StoreError};
 use sorteo_i18n::{Translator, pick_language};
 
+use crate::problems::Problems;
+
 /// Shared by every command (Tauri hands it out as `State<AppState<S>>`).
 pub struct AppState<S> {
     store: S,
     giveaway: Mutex<Giveaway>,
     system_locale: Option<String>,
     load_errors: Vec<StoreError>,
+    problems: Problems,
 }
 
 impl<S: Store> AppState<S> {
@@ -33,7 +36,24 @@ impl<S: Store> AppState<S> {
             giveaway: Mutex::new(giveaway),
             system_locale,
             load_errors: loaded.errors,
+            problems: Problems::default(),
         }
+    }
+
+    /// Where problems are logged (by default nowhere: they are only passed back).
+    #[must_use]
+    pub fn with_problems(mut self, problems: Problems) -> Self {
+        self.problems = problems;
+        self
+    }
+
+    pub fn problems(&self) -> &Problems {
+        &self.problems
+    }
+
+    /// Logs a problem shown to the streamer and hands the message back.
+    pub fn report(&self, message: String) -> String {
+        self.problems.report(message)
     }
 
     /// Runs `f` with the engine locked. Commands use this for anything not covered below.

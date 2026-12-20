@@ -5,16 +5,22 @@ mod chat;
 mod commands;
 mod demo;
 mod participants;
+mod problems;
 mod round;
 mod sign_in;
 mod state;
 
-use sorteo_storage::{JsonStore, KeyringVault};
+use sorteo_storage::{ErrorLog, JsonStore, KeyringVault};
+use tauri::{Emitter, Manager};
 
 use crate::chat::ChatRunner;
 use crate::demo::DemoRunner;
+use crate::problems::Problems;
 use crate::sign_in::SignIn;
 use crate::state::AppState;
+
+/// Event: a problem was shown and logged; payload is its message.
+const PROBLEM_LOGGED: &str = "problem-logged";
 
 /// Starts the app. Panics only if the window can't be created at all.
 ///
@@ -23,13 +29,28 @@ use crate::state::AppState;
 /// If `%AppData%` can't be used (the app can't save anything) or Tauri fails to start.
 pub fn run() {
     let store = JsonStore::open_default().expect("the settings folder in %AppData% is usable");
-    let state = AppState::load(store, sorteo_i18n::system_locale());
+    let log = ErrorLog::open(store.dir());
+    let state =
+        AppState::load(store, sorteo_i18n::system_locale()).with_problems(Problems::with_log(log));
+    for problem in state.load_errors() {
+        state.report(state.translator().store_error(*problem));
+    }
     // Without Credential Manager the app still works; the sign-in lasts until it closes.
     let vault = KeyringVault::for_platform()
         .or_else(|_| KeyringVault::in_memory())
         .expect("an in-memory credential store can always be created");
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            app.state::<AppState<JsonStore>>()
+                .problems()
+                .on_problem(move |message| {
+                    // Only fails when no window listens, which is harmless.
+                    let _ = handle.emit(PROBLEM_LOGGED, message);
+                });
+            Ok(())
+        })
         .manage(state)
         .manage(SignIn::for_app(vault))
         .manage(ChatRunner::default())
@@ -63,7 +84,9 @@ pub fn run() {
             commands::reveal,
             commands::cancel_draw,
             commands::reroll,
-            commands::new_round
+            commands::new_round,
+            commands::recent_problems,
+            commands::show_error_log
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");

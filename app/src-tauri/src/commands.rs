@@ -15,6 +15,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::chat::ChatRunner;
 use crate::demo::DemoRunner;
 use crate::participants::{self, Participants};
+use crate::problems::Problem;
 use crate::round::{self, Round};
 use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
@@ -66,7 +67,7 @@ pub fn set_language(
 ) -> Result<Language, String> {
     let in_use = state
         .set_language(language)
-        .map_err(|e| state.translator().store_error(e))?;
+        .map_err(|e| state.report(state.translator().store_error(e)))?;
     // Only fails if no window listens, which is harmless.
     let _ = app.emit(LANGUAGE_CHANGED, in_use);
     Ok(in_use)
@@ -81,7 +82,7 @@ pub fn set_language(
 pub fn set_channel(state: Shared<'_>, channel: &str) -> Result<String, String> {
     state
         .set_channel(channel)
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// The signed-in streamer's login, or `None`.
@@ -100,7 +101,7 @@ pub async fn sign_in_start(state: Shared<'_>, twitch: Twitch<'_>) -> Result<Sign
     twitch
         .start()
         .await
-        .map_err(|e| state.translator().sign_in_error(e))
+        .map_err(|e| state.report(state.translator().sign_in_error(e)))
 }
 
 /// Step 2: waits for the approval, keeps the session, and adopts the streamer's channel if
@@ -114,10 +115,10 @@ pub async fn sign_in_finish(state: Shared<'_>, twitch: Twitch<'_>) -> Result<Str
     let login = twitch
         .finish()
         .await
-        .map_err(|e| state.translator().sign_in_error(e))?;
+        .map_err(|e| state.report(state.translator().sign_in_error(e)))?;
     state
         .adopt_channel(&login)
-        .map_err(|e| state.translator().store_error(e))?;
+        .map_err(|e| state.report(state.translator().store_error(e)))?;
     Ok(login)
 }
 
@@ -142,7 +143,7 @@ pub fn giveaway_settings(state: Shared<'_>) -> Settings {
 pub fn save_giveaway_settings(state: Shared<'_>, settings: Settings) -> Result<Settings, String> {
     state
         .save_giveaway_settings(settings)
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 #[tauri::command]
@@ -159,7 +160,7 @@ pub fn blacklist(state: Shared<'_>) -> Vec<String> {
 pub fn block(state: Shared<'_>, names: &str) -> Result<Vec<String>, String> {
     state
         .block(names)
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// # Errors
@@ -169,7 +170,7 @@ pub fn block(state: Shared<'_>, names: &str) -> Result<Vec<String>, String> {
 pub fn unblock(state: Shared<'_>, names: Vec<String>) -> Result<(), String> {
     state
         .unblock(&names)
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// # Errors
@@ -179,7 +180,7 @@ pub fn unblock(state: Shared<'_>, names: Vec<String>) -> Result<(), String> {
 pub fn restore_bots(state: Shared<'_>) -> Result<(), String> {
     state
         .restore_bots()
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// Past giveaways, newest first (same JSON as `history.json`).
@@ -243,7 +244,7 @@ pub fn add_manual(state: Shared<'_>, names: &str) -> Result<Added, String> {
     state
         .add_manual(names)
         .map(|(added, invalid)| Added { added, invalid })
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// # Errors
@@ -253,7 +254,7 @@ pub fn add_manual(state: Shared<'_>, names: &str) -> Result<Added, String> {
 pub fn remove_manual(state: Shared<'_>, login: &str) -> Result<(), String> {
     state
         .remove_manual(login)
-        .map_err(|e| state.translator().store_error(e))
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// Forgets chat activity; hand-added people stay.
@@ -339,7 +340,7 @@ fn play(
     match state.play(command) {
         Ok(((), saved)) => Ok(show_round(
             state,
-            saved.map(|e| state.translator().store_error(e)),
+            saved.map(|e| state.report(state.translator().store_error(e))),
         )),
         Err(e) => Err(state.translator().command_error(e)),
     }
@@ -353,4 +354,28 @@ fn show_round(state: &AppState<JsonStore>, problem: Option<String>) -> Round {
         round.notice = problem;
     }
     round
+}
+
+/// The latest problems of this session, newest first.
+#[tauri::command]
+pub fn recent_problems(state: Shared<'_>) -> Vec<Problem> {
+    state.problems().recent()
+}
+
+/// Shows `errors.log` in Explorer, so the streamer can send it along.
+///
+/// # Errors
+///
+/// Nothing has been logged yet, or Explorer couldn't be opened.
+#[tauri::command]
+pub fn show_error_log(app: AppHandle, state: Shared<'_>) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let path = state
+        .problems()
+        .log_path()
+        .filter(|p| p.exists())
+        .ok_or_else(|| state.translator().no_error_log())?;
+    app.opener()
+        .reveal_item_in_dir(path)
+        .map_err(|e| e.to_string())
 }
