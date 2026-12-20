@@ -185,3 +185,19 @@ fn sign_in_errors_are_translated() {
             .starts_with("Couldn't reach Twitch")
     );
 }
+
+#[test]
+fn prizes_and_shortfalls_are_worded() {
+    let es = Translator::new(Language::Es);
+    assert_eq!(es.prize(&PrizeLabel::Numbered(3)), "Premio 3");
+    assert_eq!(es.prize(&PrizeLabel::Named("Skin".into())), "Skin");
+    let en = Translator::new(Language::En);
+    let short = Shortfall {
+        awarded: 2,
+        requested: 5,
+    };
+    assert_eq!(
+        en.shortfall(short),
+        "Only 2 of 5 prizes could be given: not enough people take part."
+    );
+}

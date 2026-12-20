@@ -112,3 +112,61 @@ export interface HistoryEntry {
 
 /** Past giveaways, newest first. */
 export const history = (): Promise<HistoryEntry[]> => invoke<HistoryEntry[]>("history");
+
+/** Mirrors `chat::Status`: how the connection to the channel's chat is doing. */
+export type ChatStatus =
+  | "connecting"
+  | "live"
+  | "reconnecting"
+  | "channelNotFound"
+  | "refused"
+  | "off";
+
+/** Starts reading the saved channel's chat (again, if it was already reading). */
+export const connectChat = (): Promise<void> => invoke<void>("connect_chat");
+
+export const disconnectChat = (): Promise<void> => invoke<void>("disconnect_chat");
+
+export const onChatStatus = (handler: (status: ChatStatus) => void): Promise<UnlistenFn> =>
+  listen<ChatStatus>("chat-status", (event) => handler(event.payload));
+
+/** Someone chatted or was banned: time to reload the participant list. */
+export const onParticipantsChanged = (handler: () => void): Promise<UnlistenFn> =>
+  listen("participants-changed", () => handler());
+
+/** Mirrors `participants::Row`. */
+export interface ParticipantRow {
+  login: string;
+  display: string;
+  /** Chat colour, `#rrggbb` or empty. */
+  color: string;
+  sub: boolean;
+  moderator: boolean;
+  vip: boolean;
+  owner: boolean;
+  manual: boolean;
+  /** Why they are left out, already translated; `null` if they take part. */
+  leftOut: string | null;
+  tickets: number;
+  /** Chance of winning a single draw, 0 to 1. */
+  chance: number;
+}
+
+/** Mirrors `participants::Participants`. */
+export interface Participants {
+  eligible: number;
+  tickets: number;
+  seen: number;
+  rows: ParticipantRow[];
+}
+
+export const participants = (): Promise<Participants> => invoke<Participants>("participants");
+
+/** Adds hand-typed people; rejects with a translated message if they couldn't be saved. */
+export const addManual = (names: string): Promise<{ added: number; invalid: string[] }> =>
+  invoke("add_manual", { names });
+
+export const removeManual = (login: string): Promise<void> => invoke<void>("remove_manual", { login });
+
+/** Forgets chat activity; hand-added people stay. */
+export const clearChat = (): Promise<void> => invoke<void>("clear_chat");

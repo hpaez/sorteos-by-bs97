@@ -4,6 +4,7 @@
 mod chat;
 mod commands;
 mod participants;
+mod round;
 mod sign_in;
 mod state;
 
@@ -50,7 +51,15 @@ pub fn run() {
             commands::participants,
             commands::add_manual,
             commands::remove_manual,
-            commands::clear_chat
+            commands::clear_chat,
+            commands::round,
+            commands::close_entries,
+            commands::reopen_entries,
+            commands::draw,
+            commands::reveal,
+            commands::cancel_draw,
+            commands::reroll,
+            commands::new_round
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");

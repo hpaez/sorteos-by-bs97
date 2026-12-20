@@ -5,6 +5,8 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use serde::Serialize;
+use sorteo_core::clock::{Clock, SystemClock};
+use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
 use sorteo_core::settings::{Language, Settings};
 use sorteo_storage::{JsonStore, KeyringVault};
@@ -12,6 +14,7 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::chat::ChatRunner;
 use crate::participants::{self, Participants};
+use crate::round::{self, Round};
 use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
 
@@ -241,5 +244,98 @@ pub fn remove_manual(state: Shared<'_>, login: &str) -> Result<(), String> {
 /// Forgets chat activity; hand-added people stay.
 #[tauri::command]
 pub fn clear_chat(state: Shared<'_>) {
-    state.with_giveaway(sorteo_core::giveaway::Giveaway::clear_chat_users);
+    state.with_giveaway(Giveaway::clear_chat_users);
+}
+
+/// The round as it stands; the window asks again every second while a countdown runs.
+#[tauri::command]
+pub fn round(state: Shared<'_>) -> Round {
+    show_round(&state, None)
+}
+
+/// Freezes the list of people taking part.
+///
+/// # Errors
+///
+/// The command doesn't fit the round's state; the message is translated.
+#[tauri::command]
+pub fn close_entries(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, Giveaway::close_entries)
+}
+
+/// # Errors
+///
+/// The command doesn't fit the round's state; the message is translated.
+#[tauri::command]
+pub fn reopen_entries(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, Giveaway::reopen_entries)
+}
+
+/// Picks the winners; the window animates the drum, then calls `reveal` (or `cancel_draw`).
+///
+/// # Errors
+///
+/// A draw is already running or nobody can take part; the message is translated.
+#[tauri::command]
+pub fn draw(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, |g| g.begin_draw().map(|_| ()))
+}
+
+/// # Errors
+///
+/// No draw is running; the message is translated.
+#[tauri::command]
+pub fn reveal(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, |g| g.reveal().map(|_| ()))
+}
+
+/// # Errors
+///
+/// No draw is running; the message is translated.
+#[tauri::command]
+pub fn cancel_draw(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, Giveaway::cancel_draw)
+}
+
+/// Gives every prize `login` won to someone else.
+///
+/// # Errors
+///
+/// Nobody else can get it, or a draw is running; the message is translated.
+#[tauri::command]
+pub fn reroll(state: Shared<'_>, login: &str) -> Result<Round, String> {
+    play(&state, |g| g.reroll(login).map(|_| ()))
+}
+
+/// Adds the round to the history and opens entries again.
+///
+/// # Errors
+///
+/// A draw is running; the message is translated.
+#[tauri::command]
+pub fn new_round(state: Shared<'_>) -> Result<Round, String> {
+    play(&state, Giveaway::new_round)
+}
+
+fn play(
+    state: &AppState<JsonStore>,
+    command: impl FnOnce(&mut Giveaway) -> Result<(), CommandError>,
+) -> Result<Round, String> {
+    match state.play(command) {
+        Ok(((), saved)) => Ok(show_round(
+            state,
+            saved.map(|e| state.translator().store_error(e)),
+        )),
+        Err(e) => Err(state.translator().command_error(e)),
+    }
+}
+
+/// The round now, with `problem` shown in place of any notice of its own.
+fn show_round(state: &AppState<JsonStore>, problem: Option<String>) -> Round {
+    let text = state.translator();
+    let mut round = state.with_giveaway(|g| round::view(g, &text, SystemClock.now()));
+    if problem.is_some() {
+        round.notice = problem;
+    }
+    round
 }

@@ -42,6 +42,8 @@ error-draw-in-progress = Wait for the current draw to finish.
 error-entries-already-open = Entries are already open.
 error-entries-not-open = Entries are not open.
 error-no-draw-pending = There is no draw in progress.
+prize-numbered = Prize { $number }
+draw-shortfall = Only { $awarded } of { $requested } prizes could be given: not enough people take part.
 error-no-eligible-entrants = Nobody can take part yet. Check the rules or wait for chat.
 error-not-a-winner = That person is no longer among the winners.
 error-no-other-entrants = There are no other eligible people left.
@@ -150,3 +152,27 @@ dist-3-hint = Each prize is drawn separately among everyone. The same person can
 dist-4-title = Biased
 dist-4-short = more chances for the most active
 dist-4-hint = Each prize goes to a different person, but those who chat more get more tickets: 1 base ticket plus 1 for each different minute they chatted (up to 10). Many messages in the same minute don't add more, so spam gives no edge. Sub luck multiplies those tickets.
+chat-connect = Connect to chat
+chat-disconnect = Disconnect
+chat-status-connecting = Connecting…
+chat-status-live = Reading chat
+chat-status-reconnecting = Reconnecting…
+chat-status-channelNotFound = That channel doesn't exist
+chat-status-refused = Twitch refused the connection
+chat-status-off = Not reading chat
+participants-title = Participants
+participants-counters = { $eligible } of { $seen } can take part · { $tickets } tickets
+participants-search = Search by name
+participants-only-eligible = Only those taking part
+participants-empty = Nobody here yet. Connect to chat or add people by hand.
+participants-tickets = { $tickets } tickets · { NUMBER($chance, maximumFractionDigits: 1) }%
+participants-manual = by hand
+participants-block = Block
+participants-remove-manual = Remove from the list
+participants-clear-chat = Clear chat activity
+participants-add-placeholder = Add by hand: name1, name2…
+participants-add = Add
+participants-added = { $count ->
+    [one] 1 person added.
+   *[other] { $count } people added.
+}

@@ -10,6 +10,8 @@ use fluent_bundle::{FluentArgs, FluentResource};
 use sorteo_core::announce::AnnounceError;
 use sorteo_core::credentials::{SignInError, VaultError};
 use sorteo_core::giveaway::CommandError;
+use sorteo_core::models::PrizeLabel;
+use sorteo_core::modes::Shortfall;
 use sorteo_core::reroll::RerollError;
 use sorteo_core::rules::Ineligible;
 use sorteo_core::settings::Language;
@@ -200,6 +202,28 @@ impl Translator {
             CommandError::Reroll(e) => return self.reroll_error(e),
         };
         self.format(id, None)
+    }
+
+    /// A prize's name: the streamer's, or "Prize 3".
+    #[must_use]
+    pub fn prize(&self, label: &PrizeLabel) -> String {
+        match label {
+            PrizeLabel::Named(name) => name.clone(),
+            PrizeLabel::Numbered(number) => {
+                let mut args = FluentArgs::new();
+                args.set("number", *number);
+                self.format("prize-numbered", Some(&args))
+            }
+        }
+    }
+
+    /// A draw that couldn't give every prize.
+    #[must_use]
+    pub fn shortfall(&self, shortfall: Shortfall) -> String {
+        let mut args = FluentArgs::new();
+        args.set("awarded", shortfall.awarded);
+        args.set("requested", shortfall.requested);
+        self.format("draw-shortfall", Some(&args))
     }
 
     /// Why a reroll found nobody.

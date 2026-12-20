@@ -7,7 +7,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use sorteo_core::clock::SystemClock;
-use sorteo_core::giveaway::Giveaway;
+use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
 use sorteo_core::random::OsRandom;
 use sorteo_core::rules::{DEFAULT_BOTS, parse_names};
@@ -183,6 +183,28 @@ impl<S: Store> AppState<S> {
         let mut g = self.lock();
         g.remove_manual(login);
         self.store.save_manual(&g.manual_users())
+    }
+
+    /// Runs a round command. Finishing a round adds it to the history, which is saved then;
+    /// a save that fails is returned beside the command's result, which still stands.
+    ///
+    /// # Errors
+    ///
+    /// The command doesn't fit the round's state.
+    pub fn play<T>(
+        &self,
+        command: impl FnOnce(&mut Giveaway) -> Result<T, CommandError>,
+    ) -> Result<(T, Option<StoreError>), CommandError> {
+        let mut g = self.lock();
+        // At most twenty entries: comparing them is cheaper than a needless write.
+        let before = g.history.clone();
+        let value = command(&mut g)?;
+        let saved = if g.history == before {
+            None
+        } else {
+            self.store.save_history(&g.history).err()
+        };
+        Ok((value, saved))
     }
 
     /// Past giveaways, newest first.

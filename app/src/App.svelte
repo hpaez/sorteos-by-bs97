@@ -3,6 +3,7 @@
 
   import BlacklistPanel from "./components/BlacklistPanel.svelte";
   import HistoryPanel from "./components/HistoryPanel.svelte";
+  import ParticipantsPanel from "./components/ParticipantsPanel.svelte";
   import SettingsColumn from "./components/SettingsColumn.svelte";
   import Setup from "./components/Setup.svelte";
   import {
@@ -88,6 +89,7 @@
       </div>
       <div class="stack">
         <section class="placeholder">{$t("ui-coming-soon")}</section>
+        <ParticipantsPanel />
         <HistoryPanel />
       </div>
     </div>

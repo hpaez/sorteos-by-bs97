@@ -40,6 +40,8 @@ error-draw-in-progress = Espera a que termine el sorteo en curso.
 error-entries-already-open = Las inscripciones ya están abiertas.
 error-entries-not-open = Las inscripciones no están abiertas.
 error-no-draw-pending = No hay un sorteo en curso.
+prize-numbered = Premio { $number }
+draw-shortfall = Solo se pudieron entregar { $awarded } de { $requested } premios: no participa suficiente gente.
 error-no-eligible-entrants = Todavía nadie puede participar. Revisa las reglas o espera al chat.
 error-not-a-winner = Esa persona ya no está entre los ganadores.
 error-no-other-entrants = No quedan otros participantes elegibles.
@@ -148,3 +150,27 @@ dist-3-hint = Cada premio se sortea por separado entre todos los participantes. 
 dist-4-title = Biased
 dist-4-short = más chances a los más activos
 dist-4-hint = Cada premio va a una persona distinta, pero quien participa más en el chat tiene más boletos: 1 boleto base más 1 por cada minuto distinto en que escribió (máximo 10). Escribir muchas veces en el mismo minuto no suma más, así que el spam no da ventaja. La suerte de subs multiplica esos boletos.
+chat-connect = Conectar al chat
+chat-disconnect = Desconectar
+chat-status-connecting = Conectando…
+chat-status-live = Leyendo el chat
+chat-status-reconnecting = Reconectando…
+chat-status-channelNotFound = Ese canal no existe
+chat-status-refused = Twitch rechazó la conexión
+chat-status-off = Sin leer el chat
+participants-title = Participantes
+participants-counters = { $eligible } de { $seen } pueden participar · { $tickets } boletos
+participants-search = Buscar por nombre
+participants-only-eligible = Solo quienes participan
+participants-empty = Aún no hay nadie. Conéctate al chat o agrega personas a mano.
+participants-tickets = { $tickets } boletos · { NUMBER($chance, maximumFractionDigits: 1) }%
+participants-manual = a mano
+participants-block = Bloquear
+participants-remove-manual = Quitar de la lista
+participants-clear-chat = Borrar actividad del chat
+participants-add-placeholder = Agregar a mano: nombre1, nombre2…
+participants-add = Agregar
+participants-added = { $count ->
+    [one] 1 persona agregada.
+   *[other] { $count } personas agregadas.
+}
