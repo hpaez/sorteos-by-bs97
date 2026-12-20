@@ -14,6 +14,10 @@ use crate::rules::{self, EntryContext, Ineligible};
 use crate::settings::Settings;
 use crate::tickets;
 
+mod round;
+
+pub use round::HISTORY_LIMIT;
+
 /// Latest messages kept per winner.
 pub const WINNER_CHAT_LIMIT: usize = 5;
 
@@ -58,10 +62,6 @@ pub struct Giveaway {
     pub(crate) results: Vec<DrawResult>,
     state: RoundState,
     clock: Box<dyn Clock>,
-    #[expect(
-        dead_code,
-        reason = "read by the drawing commands, added in the next PR"
-    )]
     rng: Box<dyn RandomSource>,
 }
 
