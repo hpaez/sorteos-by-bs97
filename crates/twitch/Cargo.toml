@@ -11,7 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-sorteo-core = { path = "../sorteo-core" }
+sorteo-core = { path = "../core" }
 tokio = { version = "1.54", features = ["rt", "sync", "time", "macros", "net"] }
 tokio-tungstenite = { version = "0.30", features = ["native-tls"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
