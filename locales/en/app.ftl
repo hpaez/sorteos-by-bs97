@@ -70,3 +70,23 @@ ui-language = Language
 ui-language-system = Same as Windows
 ui-version = Version { $version }
 ui-coming-soon = The giveaway screen is on its way.
+ui-reading-channel = Reading the chat of { $channel }.
+ui-signed-in-as = Signed in as { $login }.
+ui-sign-out = Sign out
+
+## First-run assistant
+
+setup-welcome = Welcome to Sorteos by BS97
+setup-intro = Let's connect the app to your channel. It only takes a minute.
+setup-sign-in-why = Signing in with Twitch lets the app see who is watching and lets the Sorteos_by_BS97 bot announce winners. Your password never goes through the app.
+setup-sign-in = Sign in with Twitch
+setup-skip = Continue without signing in
+setup-code-title = Approve the app on Twitch
+setup-code-steps = Open twitch.tv/activate, sign in if asked, and type this code:
+setup-open-twitch = Open Twitch
+setup-waiting = Waiting for your approval… The code works for { $minutes } minutes.
+setup-new-code = Get a new code
+setup-back = Back
+setup-channel-title = Your channel
+setup-channel-help = Type the name of the channel whose chat the app should read. You can sign in later.
+setup-save = Save
