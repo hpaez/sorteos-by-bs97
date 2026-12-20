@@ -34,6 +34,10 @@ impl RandomSource for OsRandom {
 
 /// Picks an index with odds proportional to its weight (its tickets).
 /// Returns `None` when there are no tickets.
+///
+/// # Panics
+///
+/// If the tickets add up to more than `u32::MAX`, which no real giveaway reaches.
 pub fn pick_weighted(rng: &mut dyn RandomSource, weights: &[u32]) -> Option<usize> {
     let total: u64 = weights.iter().map(|&w| u64::from(w)).sum();
     let total = u32::try_from(total).expect("too many tickets for one draw");
@@ -51,6 +55,10 @@ pub fn pick_weighted(rng: &mut dyn RandomSource, weights: &[u32]) -> Option<usiz
 }
 
 /// Shuffles a slice in place (Fisher–Yates).
+///
+/// # Panics
+///
+/// If the slice is longer than `u32::MAX` items.
 pub fn shuffle<T>(rng: &mut dyn RandomSource, items: &mut [T]) {
     for i in (1..items.len()).rev() {
         let bound = u32::try_from(i + 1).expect("list too long to shuffle");
@@ -68,6 +76,7 @@ pub struct FixedRandom {
 
 #[cfg(test)]
 impl FixedRandom {
+    #[must_use]
     pub fn new(values: &[u32]) -> Self {
         Self {
             values: values.to_vec(),
