@@ -7,12 +7,13 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::clock::Clock;
-use crate::models::{ChatMessage, ChatUser, DrawResult, HistoryEntry, Millis};
+use crate::models::{ChatMessage, ChatUser, DrawResult, HistoryEntry, ManualUser, Millis};
 use crate::modes::{DrawError, Entrant, Outcome};
 use crate::random::RandomSource;
 use crate::reroll::RerollError;
 use crate::rules::{self, EntryContext, Ineligible};
 use crate::settings::Settings;
+use crate::storage::SavedState;
 use crate::tickets;
 
 mod round;
@@ -61,7 +62,8 @@ impl From<DrawError> for CommandError {
     }
 }
 
-/// The whole giveaway. Not thread-safe by design: one owner (the app's state holder) drives it.
+/// The whole giveaway. One owner drives it (the app keeps it behind a lock); it can move
+/// between threads, so its clock and random source must too.
 pub struct Giveaway {
     pub settings: Settings,
     pub users: HashMap<String, ChatUser>,
@@ -70,13 +72,17 @@ pub struct Giveaway {
     pub history: Vec<HistoryEntry>,
     pub(crate) results: Vec<DrawResult>,
     state: RoundState,
-    clock: Box<dyn Clock>,
-    rng: Box<dyn RandomSource>,
+    clock: Box<dyn Clock + Send>,
+    rng: Box<dyn RandomSource + Send>,
 }
 
 impl Giveaway {
     #[must_use]
-    pub fn new(settings: Settings, clock: Box<dyn Clock>, rng: Box<dyn RandomSource>) -> Self {
+    pub fn new(
+        settings: Settings,
+        clock: Box<dyn Clock + Send>,
+        rng: Box<dyn RandomSource + Send>,
+    ) -> Self {
         Self {
             settings,
             users: HashMap::new(),
@@ -88,6 +94,52 @@ impl Giveaway {
             clock,
             rng,
         }
+    }
+
+    /// Picks up where the saved files left off: blacklist, history, hand-added people, and
+    /// earlier winners (from the history, for the "leave out earlier winners" rule).
+    #[must_use]
+    pub fn restore(
+        saved: SavedState,
+        clock: Box<dyn Clock + Send>,
+        rng: Box<dyn RandomSource + Send>,
+    ) -> Self {
+        let mut g = Self::new(saved.settings, clock, rng);
+        g.blacklist = saved.blacklist.into_iter().collect();
+        g.previous_winners = saved
+            .history
+            .iter()
+            .flat_map(|e| &e.items)
+            .map(|i| i.display.to_lowercase())
+            .filter(|l| rules::is_valid_login(l))
+            .collect();
+        g.history = saved.history;
+        for m in saved
+            .manual
+            .into_iter()
+            .filter(|m| rules::is_valid_login(&m.login))
+        {
+            let mut u = ChatUser::new(&m.login, &m.display);
+            u.manual = true;
+            g.users.insert(m.login, u);
+        }
+        g
+    }
+
+    /// The hand-added people, as `manual.json` keeps them.
+    #[must_use]
+    pub fn manual_users(&self) -> Vec<ManualUser> {
+        let mut list: Vec<_> = self
+            .users
+            .values()
+            .filter(|u| u.manual)
+            .map(|u| ManualUser {
+                login: u.login.clone(),
+                display: u.display.clone(),
+            })
+            .collect();
+        list.sort_by(|a, b| a.login.cmp(&b.login));
+        list
     }
 
     #[must_use]
