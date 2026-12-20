@@ -10,6 +10,7 @@ use sorteo_core::settings::{Language, Settings};
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
+use crate::chat::ChatRunner;
 use crate::participants::{self, Participants};
 use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
@@ -183,6 +184,26 @@ pub fn history(state: Shared<'_>) -> Vec<HistoryEntry> {
     state.history()
 }
 
+/// Starts reading the saved channel's chat (again, if it was already reading).
+#[tauri::command]
+pub async fn connect_chat(
+    app: AppHandle,
+    state: Shared<'_>,
+    chat: State<'_, ChatRunner>,
+) -> Result<(), ()> {
+    let channel = state.channel();
+    if !channel.is_empty() {
+        chat.connect(app, &channel).await;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn disconnect_chat(chat: State<'_, ChatRunner>) -> Result<(), ()> {
+    chat.disconnect().await;
+    Ok(())
+}
+
 #[tauri::command]
 pub fn participants(state: Shared<'_>) -> Participants {
     let text = state.translator();
@@ -215,4 +236,10 @@ pub fn remove_manual(state: Shared<'_>, login: &str) -> Result<(), String> {
     state
         .remove_manual(login)
         .map_err(|e| state.translator().store_error(e))
+}
+
+/// Forgets chat activity; hand-added people stay.
+#[tauri::command]
+pub fn clear_chat(state: Shared<'_>) {
+    state.with_giveaway(sorteo_core::giveaway::Giveaway::clear_chat_users);
 }
