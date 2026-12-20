@@ -1,0 +1,24 @@
+# Tool versions for the bot server. `mise install` inside server/ sets them up.
+[tools]
+node = "26"  # Active LTS; always use an LTS line
+
+[tasks.install]
+description = "Install dependencies exactly as locked"
+run = "npm ci"
+
+[tasks.check]
+description = "Type check"
+run = "npm run check"
+
+[tasks.test]
+description = "Run the tests with a fake Twitch"
+run = "npm test"
+
+[tasks.dev]
+description = "Run the Worker locally"
+run = "npm run dev"
+
+[tasks.deploy]
+description = "Publish the Worker to Cloudflare"
+depends = ["check", "test"]
+run = "npm run deploy"
