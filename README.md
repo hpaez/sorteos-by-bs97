@@ -1,3 +1,41 @@
 # Sorteos by BS97
 
-Sorteos para el chat de Twitch. Versión 3 en Rust, en desarrollo.
+Desktop app for Windows that reads a Twitch chat and runs giveaways among the people taking part.
+This is version 3, rewritten in Rust. It is a work in progress and does not replace the 2.1 C# version yet.
+The app itself is available in English and Spanish.
+
+## Layout
+
+```
+crates/
+  sorteo-core/      Giveaway engine: entry rules, tickets, prize modes, rerolls (no Twitch, no UI)
+.github/workflows/  Build and test on Windows for every pull request
+```
+
+Coming next, one pull request at a time:
+
+- `crates/sorteo-twitch/`: Twitch sign-in, chat reader and viewer list.
+- `crates/sorteo-storage/`: settings and history in `%AppData%\SorteosByBS97`, compatible with the C# version.
+- `locales/`: user-facing text in English and Spanish ([Project Fluent](https://projectfluent.org) `.ftl` files).
+- `server/`: Cloudflare Worker that keeps the Twitch client secret and posts announcements as the `Sorteos_by_BS97` bot.
+- `app/`: the desktop window, built with Tauri.
+
+## Build
+
+Requires stable [Rust](https://rustup.rs) (on Windows, with Visual Studio Build Tools and "Desktop development with C++").
+
+```
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all
+```
+
+## Project rules
+
+- Code, comments, commits, pull requests and docs are written in English.
+- Every user-facing string lives in `locales/` in both English and Spanish; the code never hardcodes UI text.
+- Each pull request adds or changes at most 500 lines of code and tests, and builds on its own.
+- The Twitch client secret never enters this repository: it lives only in the Cloudflare Worker.
+- The 2.1 C# version stays outside this repository, as a reference only.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for layers, ports and coding rules.
