@@ -1,0 +1,20 @@
+[package]
+name = "sorteo-i18n"
+description = "User-facing text in English and Spanish (Project Fluent), shared by the window and the bot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sorteo-core = { path = "../sorteo-core" }
+fluent-bundle = "0.16"
+unic-langid = { version = "0.9", features = ["macros"] }
+sys-locale = "0.3"
+
+[dev-dependencies]
+fluent-syntax = "0.12"

@@ -1,0 +1,51 @@
+## Chat announcement ("Copy for chat" and the bot)
+
+# $count: number of different winners; $list: the winners, already joined.
+winners-announcement = { $count ->
+    [one] 🎉 Giveaway winner: { $list }
+   *[other] 🎉 Giveaway winners: { $list }
+}
+# A winner with several prizes: "Ana × 3".
+winner-with-count = { $name } × { $count }
+
+## Why someone is not taking part
+
+ineligible-blacklisted = On the blacklist
+ineligible-banned = Banned
+ineligible-streamer = Streamer
+ineligible-moderator = Moderator
+ineligible-previous-winner = Already won before
+ineligible-not-subscriber = Not a sub
+ineligible-no-keyword = Didn't type { $keyword }
+ineligible-inactive = Inactive
+ineligible-no-messages = No messages
+ineligible-left-chat = No longer in chat
+ineligible-chatted-after-close = Chatted after entries closed
+
+## Winner reply status
+
+response-waiting = Must reply: { $minutes }:{ $seconds }
+response-waiting-no-limit = Waiting for a reply…
+response-responded = Replied in chat ✓
+response-late = Replied late
+response-no-response = No reply · you can reroll
+response-rerolled = (rerolled { $count })
+
+## Errors
+
+error-draw-in-progress = Wait for the current draw to finish.
+error-entries-already-open = Entries are already open.
+error-entries-not-open = Entries are not open.
+error-no-draw-pending = There is no draw in progress.
+error-no-eligible-entrants = Nobody can take part yet. Check the rules or wait for chat.
+error-not-a-winner = That person is no longer among the winners.
+error-no-other-entrants = There are no other eligible people left.
+error-not-enough-entrants = { $available ->
+    [0] Everyone left has already won.
+   *[other] Only { $available } people who haven't won are left, for { $needed } prizes.
+}
+error-store-unreadable = Couldn't read { $file }; using the defaults.
+error-store-corrupt = { $file } was damaged; it was kept as { $file }.corrupt and the defaults are in use.
+error-store-unwritable = Couldn't save { $file }. Your previous copy is intact.
+error-vault-unavailable = Windows Credential Manager is not available. Sign in again next time.
+error-vault-corrupt = The saved Twitch sign-in was damaged. Please sign in again.
