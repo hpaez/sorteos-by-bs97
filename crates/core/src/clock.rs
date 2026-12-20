@@ -15,6 +15,12 @@ impl<C: Clock + ?Sized> Clock for std::rc::Rc<C> {
     }
 }
 
+impl<C: Clock + ?Sized> Clock for std::sync::Arc<C> {
+    fn now(&self) -> Millis {
+        (**self).now()
+    }
+}
+
 /// This PC's wall clock.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SystemClock;
@@ -30,24 +36,24 @@ impl Clock for SystemClock {
 /// Test adapter: a clock that only moves when told to.
 #[cfg(test)]
 #[derive(Debug, Default)]
-pub struct ManualClock(std::cell::Cell<Millis>);
+pub struct ManualClock(std::sync::atomic::AtomicI64);
 
 #[cfg(test)]
 impl ManualClock {
     #[must_use]
     pub fn at(t: Millis) -> Self {
-        Self(std::cell::Cell::new(t))
+        Self(std::sync::atomic::AtomicI64::new(t))
     }
 
     pub fn advance(&self, ms: Millis) {
-        self.0.set(self.0.get() + ms);
+        self.0.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
     }
 }
 
 #[cfg(test)]
 impl Clock for ManualClock {
     fn now(&self) -> Millis {
-        self.0.get()
+        self.0.load(std::sync::atomic::Ordering::Relaxed)
     }
 }
 

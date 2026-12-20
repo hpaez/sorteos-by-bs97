@@ -2,6 +2,7 @@
 //! Nothing below this crate knows about Tauri.
 
 mod commands;
+mod participants;
 mod sign_in;
 mod state;
 
@@ -40,7 +41,10 @@ pub fn run() {
             commands::block,
             commands::unblock,
             commands::restore_bots,
-            commands::history
+            commands::history,
+            commands::participants,
+            commands::add_manual,
+            commands::remove_manual
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");

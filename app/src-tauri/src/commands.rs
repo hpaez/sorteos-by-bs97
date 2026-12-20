@@ -10,6 +10,7 @@ use sorteo_core::settings::{Language, Settings};
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
+use crate::participants::{self, Participants};
 use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
 
@@ -180,4 +181,38 @@ pub fn restore_bots(state: Shared<'_>) -> Result<(), String> {
 #[tauri::command]
 pub fn history(state: Shared<'_>) -> Vec<HistoryEntry> {
     state.history()
+}
+
+#[tauri::command]
+pub fn participants(state: Shared<'_>) -> Participants {
+    let text = state.translator();
+    state.with_giveaway(|g| participants::list(g, &text))
+}
+
+/// What adding people by hand did.
+#[derive(Debug, Serialize)]
+pub struct Added {
+    added: usize,
+    invalid: Vec<String>,
+}
+
+/// # Errors
+///
+/// `manual.json` couldn't be written; the message is translated.
+#[tauri::command]
+pub fn add_manual(state: Shared<'_>, names: &str) -> Result<Added, String> {
+    state
+        .add_manual(names)
+        .map(|(added, invalid)| Added { added, invalid })
+        .map_err(|e| state.translator().store_error(e))
+}
+
+/// # Errors
+///
+/// `manual.json` couldn't be written; the message is translated.
+#[tauri::command]
+pub fn remove_manual(state: Shared<'_>, login: &str) -> Result<(), String> {
+    state
+        .remove_manual(login)
+        .map_err(|e| state.translator().store_error(e))
 }

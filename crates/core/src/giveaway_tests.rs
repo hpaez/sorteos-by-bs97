@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::*;
 use crate::clock::ManualClock;
@@ -7,10 +7,10 @@ use crate::settings::EntryMode;
 
 pub(super) const T0: Millis = 1_800_000_000_000;
 
-pub(super) fn giveaway(settings: Settings) -> (Giveaway, Rc<ManualClock>) {
-    let clock = Rc::new(ManualClock::at(T0));
+pub(super) fn giveaway(settings: Settings) -> (Giveaway, Arc<ManualClock>) {
+    let clock = Arc::new(ManualClock::at(T0));
     (
-        Giveaway::new(settings, Box::new(Rc::clone(&clock)), Box::new(OsRandom)),
+        Giveaway::new(settings, Box::new(Arc::clone(&clock)), Box::new(OsRandom)),
         clock,
     )
 }
@@ -86,4 +86,45 @@ fn new_keyword_resets_entries() {
     assert!(g.entrants().is_empty());
     chat(&mut g, &clock, "ana", "!gane");
     assert_eq!(g.entrants().len(), 1);
+}
+
+#[test]
+fn restore_brings_back_lists_manual_people_and_earlier_winners() {
+    use crate::models::{HistoryItem, ManualUser};
+    use crate::storage::SavedState;
+
+    let saved = SavedState {
+        settings: Settings::default(),
+        blacklist: vec!["nightbot".into()],
+        manual: vec![
+            ManualUser {
+                login: "ana".into(),
+                display: "Ana".into(),
+            },
+            ManualUser {
+                login: "Not Valid".into(),
+                display: String::new(),
+            },
+        ],
+        history: vec![HistoryEntry {
+            at: T0,
+            channel: "bs97".into(),
+            items: vec![HistoryItem {
+                prize: String::new(),
+                display: "Beto".into(),
+            }],
+        }],
+    };
+    let g = Giveaway::restore(saved, Box::new(ManualClock::at(T0)), Box::new(OsRandom));
+    assert!(g.blacklist.contains("nightbot"));
+    assert!(g.previous_winners.contains("beto"));
+    assert_eq!(g.history.len(), 1);
+    assert_eq!(
+        g.manual_users(),
+        [ManualUser {
+            login: "ana".into(),
+            display: "Ana".into()
+        }]
+    );
+    assert!(g.users["ana"].manual);
 }

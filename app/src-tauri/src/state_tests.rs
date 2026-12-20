@@ -12,6 +12,7 @@ struct MemoryStore {
     start_blacklist: Vec<String>,
     history: Vec<HistoryEntry>,
     saved_blacklist: Mutex<Option<Vec<String>>>,
+    saved_manual: Mutex<Option<Vec<ManualUser>>>,
     saved: Mutex<Option<Settings>>,
     broken: bool,
     load_errors: Vec<StoreError>,
@@ -43,7 +44,8 @@ impl Store for MemoryStore {
         *self.saved_blacklist.lock().unwrap() = Some(blacklist.to_vec());
         Ok(())
     }
-    fn save_manual(&self, _: &[ManualUser]) -> Result<(), StoreError> {
+    fn save_manual(&self, manual: &[ManualUser]) -> Result<(), StoreError> {
+        *self.saved_manual.lock().unwrap() = Some(manual.to_vec());
         Ok(())
     }
     fn save_history(&self, _: &[HistoryEntry]) -> Result<(), StoreError> {
@@ -195,4 +197,40 @@ fn history_comes_newest_first() {
     let state = AppState::load(store, None);
     let order: Vec<_> = state.history().iter().map(|e| e.at).collect();
     assert_eq!(order, [3, 2, 1]);
+}
+
+#[test]
+fn hand_added_people_are_saved() {
+    let state = AppState::load(MemoryStore::default(), None);
+    assert_eq!(
+        state.add_manual("ana, @Beto, válido"),
+        Ok((2, vec!["válido".into()]))
+    );
+    let saved = state.store.saved_manual.lock().unwrap().clone().unwrap();
+    let logins: Vec<_> = saved.iter().map(|m| m.login.as_str()).collect();
+    assert_eq!(logins, ["ana", "beto"]);
+
+    state.remove_manual("ana").unwrap();
+    let saved = state.store.saved_manual.lock().unwrap().clone().unwrap();
+    assert_eq!(saved.len(), 1);
+}
+
+#[test]
+fn a_new_keyword_makes_everyone_type_it_again() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.add_manual("ana").unwrap();
+    state.with_giveaway(|g| g.users.get_mut("ana").unwrap().keyword_at = 5);
+
+    let same = state.giveaway_settings();
+    state.save_giveaway_settings(same.clone()).unwrap();
+    assert_eq!(state.with_giveaway(|g| g.users["ana"].keyword_at), 5);
+
+    state
+        .save_giveaway_settings(Settings {
+            keyword: "!rifa".into(),
+            ..same
+        })
+        .unwrap();
+    assert_eq!(state.with_giveaway(|g| g.users["ana"].keyword_at), 0);
+    assert_eq!(state.giveaway_settings().keyword, "!rifa");
 }
