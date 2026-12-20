@@ -5,6 +5,7 @@
 //! on its own with `cargo test`.
 
 pub mod clock;
+pub mod giveaway;
 pub mod models;
 pub mod modes;
 pub mod random;
@@ -13,6 +14,7 @@ pub mod settings;
 pub mod tickets;
 
 pub use clock::{Clock, SystemClock};
+pub use giveaway::{CommandError, Giveaway, RoundState};
 pub use models::{
     ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
 };

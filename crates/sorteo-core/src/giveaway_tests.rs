@@ -1,0 +1,89 @@
+use std::rc::Rc;
+
+use super::*;
+use crate::clock::ManualClock;
+use crate::random::OsRandom;
+use crate::settings::EntryMode;
+
+pub(super) const T0: Millis = 1_800_000_000_000;
+
+pub(super) fn giveaway(settings: Settings) -> (Giveaway, Rc<ManualClock>) {
+    let clock = Rc::new(ManualClock::at(T0));
+    (
+        Giveaway::new(settings, Box::new(Rc::clone(&clock)), Box::new(OsRandom)),
+        clock,
+    )
+}
+
+pub(super) fn msg(login: &str, text: &str, at: Millis) -> ChatMessage {
+    ChatMessage {
+        login: login.into(),
+        text: text.into(),
+        received_at: at,
+        ..ChatMessage::default()
+    }
+}
+
+pub(super) fn chat(g: &mut Giveaway, clock: &ManualClock, login: &str, text: &str) -> bool {
+    g.on_chat(&msg(login, text, clock.now()))
+}
+
+#[test]
+fn closing_freezes_the_list() {
+    let (mut g, clock) = giveaway(Settings {
+        entry: EntryMode::Keyword,
+        ..Settings::default()
+    });
+    chat(&mut g, &clock, "ana", "!SORTEO");
+    g.close_entries().unwrap();
+    assert_eq!(g.close_entries(), Err(CommandError::EntriesNotOpen));
+    clock.advance(60_000);
+    chat(&mut g, &clock, "beto", "!sorteo");
+    assert_eq!(g.import_viewers([("carla", "Carla")]), 0);
+    let names: Vec<_> = g.entrants().iter().map(|e| e.user.login.clone()).collect();
+    assert_eq!(names, vec!["ana"]);
+    assert_eq!(g.eligibility(&g.users["beto"]), Err(Ineligible::NoKeyword));
+    g.reopen_entries().unwrap();
+    assert_eq!(g.reopen_entries(), Err(CommandError::EntriesAlreadyOpen));
+}
+
+#[test]
+fn intake_tracks_badges_owner_and_manual_entries() {
+    let (mut g, clock) = giveaway(Settings {
+        channel: "bassote97".into(),
+        ..Settings::default()
+    });
+    let mut m = msg("pixel", "hola", clock.now());
+    m.badges.insert("subscriber".into());
+    m.display = "PixelRata".into();
+    g.on_chat(&m);
+    chat(&mut g, &clock, "bassote97", "hola");
+    assert!(g.users["pixel"].sub && g.users["pixel"].display == "PixelRata");
+    assert!(g.users["bassote97"].owner);
+    assert_eq!(
+        g.add_manual("@Lurker, x-y, pixel"),
+        (2, vec!["x-y".to_owned()])
+    );
+    g.remove_manual("lurker");
+    assert!(!g.users.contains_key("lurker"));
+    g.remove_manual("pixel");
+    assert!(g.users.contains_key("pixel") && !g.users["pixel"].manual);
+    assert_eq!(g.import_viewers([("mira", "Mira"), ("no vale", "")]), 1);
+    g.add_manual("lurker");
+    g.clear_chat_users();
+    assert_eq!(g.users.keys().collect::<Vec<_>>(), vec!["lurker"]);
+}
+
+#[test]
+fn new_keyword_resets_entries() {
+    let (mut g, clock) = giveaway(Settings {
+        entry: EntryMode::Keyword,
+        ..Settings::default()
+    });
+    chat(&mut g, &clock, "ana", "!sorteo");
+    g.change_keyword("  !gane ");
+    assert_eq!(g.settings.keyword, "!gane");
+    assert!(g.entrants().is_empty());
+    chat(&mut g, &clock, "ana", "!gane");
+    assert_eq!(g.entrants().len(), 1);
+}
