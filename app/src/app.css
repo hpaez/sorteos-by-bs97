@@ -59,11 +59,11 @@ body {
   margin: 0;
 }
 
-/* The page is header, content and footer; the footer stays at the bottom. */
+/* The window is the content above the status bar; only the content scrolls. */
 #app {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-height: 100vh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
 }
 
 header,
@@ -82,7 +82,8 @@ h1 {
 }
 
 main {
-  padding: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
 }
 
 .warning {
