@@ -201,3 +201,15 @@ fn prizes_and_shortfalls_are_worded() {
         "Only 2 of 5 prizes could be given: not enough people take part."
     );
 }
+
+#[test]
+fn log_messages_are_translated() {
+    let es = Translator::new(Language::Es);
+    assert!(es.no_error_log().starts_with("Todavía"));
+    assert!(es.chat_failed("bs97", true).contains("bs97"));
+    assert!(
+        Translator::new(Language::En)
+            .chat_failed("bs97", false)
+            .contains("refused")
+    );
+}

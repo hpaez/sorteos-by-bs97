@@ -31,8 +31,10 @@ pub const APP_FOLDER: &str = "SorteosByBS97";
 /// Folder used by version 1 ("BS97 Sorteos"), copied over on first run.
 pub const LEGACY_FOLDER: &str = "BS97Sorteos";
 
+pub mod error_log;
 mod vault;
 
+pub use error_log::ErrorLog;
 pub use vault::KeyringVault;
 
 const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";

@@ -51,6 +51,9 @@ error-not-enough-entrants = { $available ->
     [0] Everyone left has already won.
    *[other] Only { $available } people who haven't won are left, for { $needed } prizes.
 }
+error-no-log = Nothing has gone wrong yet, so there is no error log.
+error-chat-not-found = The channel { $channel } doesn't exist on Twitch. Check its name in the settings.
+error-chat-refused = Twitch refused to show the chat of { $channel }.
 error-store-unreadable = Couldn't read { $file }; using the defaults.
 error-store-corrupt = { $file } was damaged; it was kept as { $file }.corrupt and the defaults are in use.
 error-store-unwritable = Couldn't save { $file }. Your previous copy is intact.

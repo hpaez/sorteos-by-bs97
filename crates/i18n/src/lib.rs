@@ -226,6 +226,25 @@ impl Translator {
         self.format("draw-shortfall", Some(&args))
     }
 
+    /// "Show error log" with nothing logged yet.
+    #[must_use]
+    pub fn no_error_log(&self) -> String {
+        self.format("error-no-log", None)
+    }
+
+    /// A chat connection that ended for good, for the error log.
+    #[must_use]
+    pub fn chat_failed(&self, channel: &str, not_found: bool) -> String {
+        let mut args = FluentArgs::new();
+        args.set("channel", channel.to_owned());
+        let id = if not_found {
+            "error-chat-not-found"
+        } else {
+            "error-chat-refused"
+        };
+        self.format(id, Some(&args))
+    }
+
     /// Why a reroll found nobody.
     #[must_use]
     pub fn reroll_error(&self, error: RerollError) -> String {
