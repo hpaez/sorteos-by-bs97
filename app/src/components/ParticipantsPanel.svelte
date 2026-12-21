@@ -177,7 +177,7 @@
     gap: 0.5rem;
     padding: 1rem;
     border-radius: 10px;
-    background: #1f1f23;
+    background: var(--surface);
   }
   .head,
   .filters,
@@ -194,24 +194,24 @@
   .status {
     margin-left: auto;
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
   .status::before {
     content: "● ";
   }
   .status.live::before {
-    color: #00c853;
+    color: var(--ok);
   }
   .status.connecting::before,
   .status.reconnecting::before {
-    color: #ffb300;
+    color: var(--wait);
   }
   .status.demo::before {
-    color: #bf94ff;
+    color: var(--accent-text);
   }
   .status.channelNotFound::before,
   .status.refused::before {
-    color: #eb0400;
+    color: var(--bad);
   }
   .filters input[type="search"],
   form input {
@@ -225,7 +225,7 @@
     overflow-y: auto;
     list-style: none;
     border-radius: 6px;
-    background: #26262c;
+    background: var(--surface-2);
   }
   .list li {
     display: grid;
@@ -246,7 +246,7 @@
   .odds,
   .hint {
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
   .hint {
     margin: 0;
@@ -261,8 +261,8 @@
     flex-direction: column;
     padding: 0.25rem;
     border-radius: 6px;
-    background: #2f2f35;
-    box-shadow: 0 4px 16px #0008;
+    background: var(--surface-3);
+    box-shadow: 0 4px 16px var(--shadow);
   }
   .menu button {
     text-align: left;

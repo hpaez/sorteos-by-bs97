@@ -1,9 +1,58 @@
-:root {
+/* Palettes. lib/theme.ts sets data-theme on <html>; components only use these variables. */
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
-  accent-color: #9147ff;
+  --bg: #18181b;
+  --sunken: #18181b;
+  --surface: #1f1f23;
+  --surface-2: #26262c;
+  --surface-3: #2f2f35;
+  --chrome: #0e0e10;
+  --text: #efeff1;
+  --muted: #adadb8;
+  --border: #3a3a3d;
+  --accent: #9147ff;
+  --accent-text: #bf94ff;
+  --ok: #00c853;
+  --wait: #ffb300;
+  --bad: #eb0400;
+  --warn: #f5a623;
+  --warn-bg: #2a2216;
+  --drum-from: #2d2140;
+  --drum-border: #3a2d55;
+  --glow: #9147ff55;
+  --shadow: #0008;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f6;
+  --sunken: #ececf0;
+  --surface: #ffffff;
+  --surface-2: #f0f0f3;
+  --surface-3: #ffffff;
+  --chrome: #ffffff;
+  --text: #0e0e10;
+  --muted: #5c5c66;
+  --border: #d3d3d9;
+  --accent: #9147ff;
+  --accent-text: #772ce8;
+  --ok: #00a344;
+  --wait: #b77d00;
+  --bad: #d60000;
+  --warn: #c77b00;
+  --warn-bg: #fff4e0;
+  --drum-from: #efe6ff;
+  --drum-border: #d6c4ff;
+  --glow: #9147ff44;
+  --shadow: #0003;
+}
+
+:root {
+  accent-color: var(--accent);
   font-family: "Segoe UI", system-ui, sans-serif;
-  background: #18181b;
-  color: #efeff1;
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
@@ -23,13 +72,13 @@ footer {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1.25rem;
-  background: #0e0e10;
+  background: var(--chrome);
 }
 
 h1 {
   margin: 0;
   font-size: 1.25rem;
-  color: #a970ff;
+  color: var(--accent-text);
 }
 
 main {
@@ -38,13 +87,13 @@ main {
 
 .warning {
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid #f5a623;
-  background: #2a2216;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-bg);
 }
 
 footer {
   font-size: 0.8rem;
-  color: #adadb8;
+  color: var(--muted);
 }
 
 button,
@@ -54,9 +103,9 @@ textarea {
   font: inherit;
   color: inherit;
   padding: 0.45rem 0.9rem;
-  border: 1px solid #3a3a3d;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #26262c;
+  background: var(--surface-2);
 }
 
 button {
@@ -69,7 +118,7 @@ button:disabled {
 }
 
 button.primary {
-  border-color: #9147ff;
-  background: #9147ff;
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }

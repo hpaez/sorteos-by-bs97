@@ -64,19 +64,19 @@
     gap: 0.35rem;
     padding: 0.9rem;
     border-radius: 10px;
-    border: 2px solid #3a3a44;
-    background: #26262c;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
     animation: pop 300ms ease-out;
   }
   .card.waiting {
-    border-color: #ffb300;
+    border-color: var(--wait);
   }
   .card.responded {
-    border-color: #00c853;
+    border-color: var(--ok);
   }
   .card.late,
   .card.noResponse {
-    border-color: #eb0400;
+    border-color: var(--bad);
   }
   .title {
     display: flex;
@@ -86,13 +86,13 @@
   }
   .count {
     font-size: 1rem;
-    color: #bf94ff;
+    color: var(--accent-text);
   }
   p {
     margin: 0;
   }
   .prizes {
-    color: #bf94ff;
+    color: var(--accent-text);
   }
   .reply {
     font-weight: 600;
@@ -102,7 +102,7 @@
     padding: 0.4rem 0.6rem;
     list-style: none;
     border-radius: 6px;
-    background: #18181b;
+    background: var(--sunken);
     font-size: 0.85rem;
   }
   .card button {
@@ -110,7 +110,7 @@
     margin-top: auto;
   }
   .urgent {
-    border-color: #eb0400;
+    border-color: var(--bad);
   }
   .copy {
     display: flex;
@@ -124,11 +124,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     border-radius: 6px;
-    background: #18181b;
+    background: var(--sunken);
   }
   .hint {
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
   @keyframes pop {
     from {

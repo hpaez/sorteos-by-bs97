@@ -43,7 +43,7 @@
     gap: 0.75rem;
     padding: 1rem;
     border-radius: 10px;
-    background: #1f1f23;
+    background: var(--surface);
     max-height: 24rem;
     overflow-y: auto;
   }
@@ -64,6 +64,6 @@
   }
   .hint {
     margin: 0;
-    color: #adadb8;
+    color: var(--muted);
   }
 </style>

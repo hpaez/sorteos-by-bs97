@@ -13,8 +13,10 @@
     onLanguageChanged,
     setLanguage,
     signOut,
+    setTheme,
     signedInUser,
     type Language,
+    type Theme,
   } from "./lib/api";
   import { language, t } from "./lib/i18n";
   import { themeChoice } from "./lib/theme";
@@ -51,6 +53,13 @@
     user = null;
   }
 
+  async function chooseTheme(event: Event): Promise<void> {
+    const value = (event.currentTarget as HTMLSelectElement).value as Theme | "system";
+    const theme = value === "system" ? null : value;
+    themeChoice.set(theme);
+    await setTheme(theme);
+  }
+
   async function choose(event: Event): Promise<void> {
     const value = (event.currentTarget as HTMLSelectElement).value as Language | "system";
     chosen = value;
@@ -60,6 +69,15 @@
 
 <header>
   <h1>{$t("ui-title")}</h1>
+  <div class="choices">
+  <label>
+    {$t("ui-theme")}
+    <select value={$themeChoice ?? "system"} onchange={chooseTheme}>
+      <option value="system">{$t("ui-theme-system")}</option>
+      <option value="dark">{$t("ui-theme-dark")}</option>
+      <option value="light">{$t("ui-theme-light")}</option>
+    </select>
+  </label>
   <label>
     {$t("ui-language")}
     <select value={chosen} onchange={choose}>
@@ -68,6 +86,7 @@
       <option value="es">Español</option>
     </select>
   </label>
+  </div>
 </header>
 
 <main>
@@ -103,12 +122,16 @@
 <StatusBar {version} />
 
 <style>
+  .choices {
+    display: flex;
+    gap: 1.25rem;
+  }
   .status {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
-    color: #adadb8;
+    color: var(--muted);
   }
   .columns {
     display: grid;

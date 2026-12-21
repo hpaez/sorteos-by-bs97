@@ -128,7 +128,7 @@
     gap: 0.4rem;
     padding: 1rem;
     border-radius: 10px;
-    background: #1f1f23;
+    background: var(--surface);
   }
   h3 {
     margin: 0 0 0.25rem;
@@ -153,12 +153,12 @@
   .hint {
     margin: 0;
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
   .box {
     padding: 0.5rem 0.75rem;
     border-radius: 6px;
-    background: #26262c;
+    background: var(--surface-2);
   }
   .row input:not([type]) {
     width: 9rem;
