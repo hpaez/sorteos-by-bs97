@@ -74,9 +74,9 @@ error-announce-unavailable = The bot can't be reached right now. The giveaway go
 
 ui-title = Sorteos by BS97
 ui-language = Language
-ui-language-system = Same as Windows
-ui-theme = Theme
-ui-theme-system = Same as Windows
+ui-language-system = Use system setting
+ui-theme = App theme
+ui-theme-system = Use system setting
 ui-theme-dark = Dark
 ui-theme-light = Light
 ui-version = Version { $version }
