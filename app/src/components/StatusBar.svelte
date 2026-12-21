@@ -51,11 +51,7 @@
 </footer>
 
 <style>
-  /* Always visible, even when the page scrolls. */
   footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
     gap: 1rem;
     border-top: 1px solid var(--surface-2);
   }

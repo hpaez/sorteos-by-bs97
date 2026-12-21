@@ -213,9 +213,13 @@
   .status.refused::before {
     color: var(--bad);
   }
-  .filters input[type="search"],
+  .filters input[type="search"] {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  /* The add box gets a whole row; its buttons wrap below it in narrow columns. */
   form input {
-    flex: 1;
+    flex: 1 1 100%;
     min-width: 0;
   }
   .list {
