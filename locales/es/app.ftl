@@ -5,6 +5,8 @@ winners-announcement = { $count ->
    *[other] 🎉 Ganadores del sorteo: { $list }
 }
 winner-with-count = { $name } × { $count }
+chests-winners = 🎁 Cofres de Streamloots: { $list }
+chests-claim = Ganadores: entren a { $url } con su cuenta de Twitch para recibir sus cofres. ¿Aún no tienes cuenta en Streamloots? Créala ahí mismo con Twitch, toma un minuto.
 
 ## Por qué alguien no participa
 

@@ -5,6 +5,7 @@
 #![allow(clippy::needless_pass_by_value)]
 
 use serde::Serialize;
+use sorteo_core::chests::ChestPool;
 use sorteo_core::clock::{Clock, SystemClock};
 use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
@@ -13,6 +14,7 @@ use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::chat::ChatRunner;
+use crate::chests::{ChestRound, Chests};
 use crate::demo::DemoRunner;
 use crate::participants::{self, Participants};
 use crate::problems::Problem;
@@ -369,6 +371,66 @@ fn show_round(state: &AppState<JsonStore>, problem: Option<String>) -> Round {
         round.notice = problem;
     }
     round
+}
+
+/// Draws `count` chests among the people taking part; one person can win several.
+///
+/// # Errors
+///
+/// Nobody can win; the message is translated.
+#[tauri::command]
+pub fn draw_chests(
+    state: Shared<'_>,
+    chests: State<'_, Chests>,
+    count: u32,
+    pool: ChestPool,
+) -> Result<Option<ChestRound>, String> {
+    let winners = state
+        .with_giveaway(|g| g.draw_chests(pool, count))
+        .map_err(|e| state.translator().command_error(e))?;
+    chests.replace(pool, winners);
+    Ok(chests.view(&state.translator(), &state.streamloots_page()))
+}
+
+/// The last chest draw, or `None` before the first one.
+#[tauri::command]
+pub fn chest_round(state: Shared<'_>, chests: State<'_, Chests>) -> Option<ChestRound> {
+    chests.view(&state.translator(), &state.streamloots_page())
+}
+
+/// Ticks a winner's chests off as gifted on Streamloots (or not).
+#[tauri::command]
+pub fn mark_chests_given(
+    state: Shared<'_>,
+    chests: State<'_, Chests>,
+    login: String,
+    given: bool,
+) -> Option<ChestRound> {
+    chests.mark_given(&login, given);
+    chests.view(&state.translator(), &state.streamloots_page())
+}
+
+#[tauri::command]
+pub fn clear_chests(chests: State<'_, Chests>) {
+    chests.clear();
+}
+
+/// The Streamloots page in use: the one saved, or the channel's.
+#[tauri::command]
+pub fn streamloots_page(state: Shared<'_>) -> String {
+    state.streamloots_page()
+}
+
+/// Saves the Streamloots page (a name or its address; empty = the channel's).
+///
+/// # Errors
+///
+/// The settings file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn set_streamloots_page(state: Shared<'_>, page: String) -> Result<String, String> {
+    state
+        .set_streamloots_page(&page)
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// The latest problems of this session, newest first.

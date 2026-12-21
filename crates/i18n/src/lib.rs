@@ -8,6 +8,7 @@
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};
 use sorteo_core::announce::AnnounceError;
+use sorteo_core::chests::ChestWinner;
 use sorteo_core::credentials::{SignInError, VaultError};
 use sorteo_core::giveaway::CommandError;
 use sorteo_core::models::PrizeLabel;
@@ -19,8 +20,17 @@ use sorteo_core::storage::{Document, StoreError, StoreErrorKind};
 use sorteo_core::winners::{Response, WinnerGroup};
 use unic_langid::{LanguageIdentifier, langid};
 
+/// Room for the list in one chat line: Twitch takes 500 characters, minus the line's own words.
+const CHAT_LIST_ROOM: usize = 440;
+
 const EN: &str = include_str!("../../../locales/en/app.ftl");
 const ES: &str = include_str!("../../../locales/es/app.ftl");
+
+/// The streamer's Streamloots page, where viewers get the chests they won.
+#[must_use]
+pub fn streamloots_url(page: &str) -> String {
+    format!("https://www.streamloots.com/{page}")
+}
 
 /// The streamer's choice wins; otherwise Spanish for a Spanish system, English for anything else.
 #[must_use]
@@ -102,6 +112,47 @@ impl Translator {
         args.set("count", winners.len());
         args.set("list", list);
         self.format("winners-announcement", Some(&args))
+    }
+
+    /// Chat lines naming the chest winners ("🎁 Streamloots chests: @Ana × 3 | @Beto"), each
+    /// short enough for Twitch, then a line saying where to get them. Empty with no winners.
+    #[must_use]
+    pub fn chests_announcement(&self, winners: &[ChestWinner], page: &str) -> Vec<String> {
+        if winners.is_empty() {
+            return Vec::new();
+        }
+        let mut lines = Vec::new();
+        let mut list = String::new();
+        for w in winners {
+            let name = format!("@{}", w.display);
+            let name = if w.chests > 1 {
+                let mut args = FluentArgs::new();
+                args.set("name", name);
+                args.set("count", w.chests);
+                self.format("winner-with-count", Some(&args))
+            } else {
+                name
+            };
+            if !list.is_empty() && list.chars().count() + name.chars().count() + 3 > CHAT_LIST_ROOM
+            {
+                lines.push(self.chests_line(&std::mem::take(&mut list)));
+            }
+            if !list.is_empty() {
+                list.push_str(" | ");
+            }
+            list.push_str(&name);
+        }
+        lines.push(self.chests_line(&list));
+        let mut args = FluentArgs::new();
+        args.set("url", streamloots_url(page));
+        lines.push(self.format("chests-claim", Some(&args)));
+        lines
+    }
+
+    fn chests_line(&self, list: &str) -> String {
+        let mut args = FluentArgs::new();
+        args.set("list", list);
+        self.format("chests-winners", Some(&args))
     }
 
     /// The bot's chat line when keyword entries open, e.g. "Type !raffle in chat to enter".

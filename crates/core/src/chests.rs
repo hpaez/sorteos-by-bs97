@@ -5,6 +5,8 @@
 //! Streamloots has no public API, so the chests are gifted by hand from its dashboard; the
 //! app keeps the list and remembers which ones were given.
 
+use serde::{Deserialize, Serialize};
+
 use crate::modes::{DrawError, Entrant};
 use crate::random::{RandomSource, pick_weighted};
 
@@ -12,7 +14,8 @@ use crate::random::{RandomSource, pick_weighted};
 pub const MAX_CHESTS: u32 = 500;
 
 /// Who can win chests.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ChestPool {
     /// Everyone taking part under the giveaway rules (chat, hand-added, viewers).
     #[default]

@@ -213,3 +213,30 @@ fn log_messages_are_translated() {
             .contains("refused")
     );
 }
+
+fn chest_winner(display: &str, chests: u32) -> ChestWinner {
+    ChestWinner {
+        login: display.to_lowercase(),
+        display: display.to_owned(),
+        color: String::new(),
+        chests,
+        given: false,
+    }
+}
+
+#[test]
+fn chest_winners_fit_in_chat_lines_and_end_with_where_to_claim() {
+    let text = Translator::new(Language::En);
+    assert_eq!(text.chests_announcement(&[], "bs97"), Vec::<String>::new());
+    let few = text.chests_announcement(&[chest_winner("Ana", 3), chest_winner("Beto", 1)], "bs97");
+    assert_eq!(few[0], "🎁 Streamloots chests: @Ana × 3 | @Beto");
+    assert!(few[1].contains("https://www.streamloots.com/bs97"));
+    let many: Vec<ChestWinner> = (0..60)
+        .map(|i| chest_winner(&format!("viewer_with_long_name{i:02}"), 2))
+        .collect();
+    let lines = Translator::new(Language::Es).chests_announcement(&many, "bs97");
+    assert!(lines.len() > 3);
+    assert!(lines.iter().all(|l| l.chars().count() <= 500));
+    let named: usize = lines.iter().map(|l| l.matches('@').count()).sum();
+    assert_eq!(named, 60);
+}
