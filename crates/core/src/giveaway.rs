@@ -331,6 +331,26 @@ impl Giveaway {
         collect_entrants(&self.users, &self.context())
     }
 
+    /// Draws `chests` Streamloots chests among the people taking part right now (or only the
+    /// subs). The round of the main giveaway doesn't change.
+    ///
+    /// # Errors
+    ///
+    /// `NoEligibleEntrants` when nobody in the pool can take part.
+    pub fn draw_chests(
+        &mut self,
+        pool: crate::chests::ChestPool,
+        chests: u32,
+    ) -> Result<Vec<crate::chests::ChestWinner>, CommandError> {
+        let entrants = collect_entrants(&self.users, &self.context());
+        Ok(crate::chests::draw(
+            &entrants,
+            pool,
+            chests,
+            self.rng.as_mut(),
+        )?)
+    }
+
     // ---------------------------------------------------------------- round commands
 
     /// Freezes the list.
