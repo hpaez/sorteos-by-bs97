@@ -1,6 +1,7 @@
 {
   "name": "sorteos-bot-server",
   "private": true,
+  "license": "MIT",
   "description": "Cloudflare Worker that keeps the Twitch client secret and posts announcements as the SorteosByBS97 bot.",
   "type": "module",
   "scripts": {
