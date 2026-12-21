@@ -197,3 +197,6 @@ winner-copy = Copiar para el chat
 winner-copied = Copiado ✓
 demo-start = Probar una demo
 demo-running = Demo: espectadores inventados están chateando
+status-ok = Todo en orden
+status-dismiss = Ocultar
+status-open-log = Registro de errores

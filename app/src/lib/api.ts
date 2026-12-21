@@ -230,3 +230,20 @@ export const reveal = (): Promise<Round> => invoke<Round>("reveal");
 export const cancelDraw = (): Promise<Round> => invoke<Round>("cancel_draw");
 export const reroll = (login: string): Promise<Round> => invoke<Round>("reroll", { login });
 export const newRound = (): Promise<Round> => invoke<Round>("new_round");
+
+/** Mirrors `problems::Problem`: something that went wrong, already translated. */
+export interface Problem {
+  /** Unix milliseconds. */
+  at: number;
+  message: string;
+}
+
+/** The latest problems of this session, newest first. */
+export const recentProblems = (): Promise<Problem[]> => invoke<Problem[]>("recent_problems");
+
+/** Emitted whenever a problem is shown and written to errors.log. */
+export const onProblemLogged = (handler: (message: string) => void): Promise<UnlistenFn> =>
+  listen<string>("problem-logged", (event) => handler(event.payload));
+
+/** Shows errors.log in Explorer; rejects with a translated message if there is none yet. */
+export const showErrorLog = (): Promise<void> => invoke<void>("show_error_log");
