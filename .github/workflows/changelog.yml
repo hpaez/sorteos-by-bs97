@@ -1,0 +1,90 @@
+name: Changelog
+
+# Adds the pull request's line to CHANGELOG.md, under the version that merging it will publish,
+# and commits it to the pull request's branch. It runs again when the title, the commits or the
+# base change, and moves the line if the version changed. Only for pull requests into main from
+# this repository: stacked pull requests get their line once GitHub points them at main.
+#
+# If CHANGELOG.md conflicts when bringing a branch up to date, keep main's file: this workflow
+# adds the line back on the next push.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+    branches: [main]
+
+concurrency:
+  group: changelog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    name: Changelog entry
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit CHANGELOG.md to the pull request's branch
+      actions: write # start CI again for that commit
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      TITLE: ${{ github.event.pull_request.title }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test the changelog script
+        run: python3 -m unittest discover -s .github/scripts
+      - name: Write the entry
+        id: write
+        shell: bash
+        run: |
+          git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" "+refs/heads/main:refs/remotes/origin/main"
+          git fetch -q --tags origin
+          head="origin/$BRANCH"
+
+          # Same paths as `paths-ignore` in release.yml: these don't publish a new installer.
+          releases=no
+          while IFS= read -r file; do
+            case "$file" in
+              *.md | server/* | .github/workflows/ci.yml | .github/workflows/changelog.yml | .github/scripts/*) ;;
+              *) releases=yes ;;
+            esac
+          done < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --paginate --jq '.[].filename')
+
+          cargo=$(git show "$head:Cargo.toml" | sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"/\1/p' | head -1)
+          git show "$head:CHANGELOG.md" > "$RUNNER_TEMP/CHANGELOG.md"
+          git show "origin/main:CHANGELOG.md" > "$RUNNER_TEMP/main.md" || true
+          cp "$RUNNER_TEMP/CHANGELOG.md" "$RUNNER_TEMP/before.md"
+
+          python3 .github/scripts/changelog.py --file "$RUNNER_TEMP/CHANGELOG.md" update \
+            --repo "$GITHUB_REPOSITORY" --number "$NUMBER" --title "$TITLE" \
+            --releases "$releases" --cargo-version "$cargo" \
+            --tags "$(git tag --list 'v*' | tr '\n' ' ')" --base-file "$RUNNER_TEMP/main.md"
+
+          if cmp -s "$RUNNER_TEMP/before.md" "$RUNNER_TEMP/CHANGELOG.md"; then
+            echo "CHANGELOG.md already has this pull request's line."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "blob=$(git rev-parse "$head:CHANGELOG.md")" >> "$GITHUB_OUTPUT"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          git diff --no-index "$RUNNER_TEMP/before.md" "$RUNNER_TEMP/CHANGELOG.md" || true
+
+      # The contents API makes a commit GitHub signs, which main's protection asks for. Commits
+      # made with the workflow token start no workflows, so CI is started again by hand.
+      - name: Commit to the branch and start CI
+        if: steps.write.outputs.changed == 'true'
+        shell: bash
+        env:
+          BLOB: ${{ steps.write.outputs.blob }}
+        run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md" \
+            -f message="Changelog: add #$NUMBER" \
+            -f content="$(base64 -w0 "$RUNNER_TEMP/CHANGELOG.md")" \
+            -f sha="$BLOB" -f branch="$BRANCH" --jq '.commit.sha'
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH"

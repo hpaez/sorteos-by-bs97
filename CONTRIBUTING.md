@@ -48,6 +48,12 @@ Only touch `server/` if your change needs it; see [server/README.md](server/READ
 The maintainer merges with *squash*, so the pull request title becomes the commit on `main`. Write it
 in the imperative, starting with the area: `Chat: reconnect after Twitch restarts`.
 
+You don't edit [CHANGELOG.md](CHANGELOG.md) for your line: the Changelog workflow commits it to your
+branch, under the version that merging will publish, and moves it if the title or the version
+changes. Pull before you push again. If CHANGELOG.md conflicts when you bring your branch up to
+date, keep `main`'s file and push; the workflow adds your line back. To change the wording of a
+release, edit its section by hand.
+
 ## Project rules
 
 - **English for development.** Code, identifiers, comments, commits, pull requests and docs are in
