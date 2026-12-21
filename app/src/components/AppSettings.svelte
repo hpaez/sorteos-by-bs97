@@ -110,9 +110,9 @@
     <label>
       {$t("ui-theme")}
       <select value={$themeChoice ?? "system"} onchange={chooseTheme}>
-        <option value="system">{$t("ui-theme-system")}</option>
-        <option value="dark">{$t("ui-theme-dark")}</option>
         <option value="light">{$t("ui-theme-light")}</option>
+        <option value="dark">{$t("ui-theme-dark")}</option>
+        <option value="system">{$t("ui-theme-system")}</option>
       </select>
     </label>
     <label>
@@ -201,11 +201,11 @@
   h3 {
     font-size: 1rem;
   }
+  /* Name above the choice, as in Windows Settings, so long words never squeeze it. */
   label {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    flex-direction: column;
+    gap: 0.3rem;
   }
   form,
   .actions {

@@ -72,9 +72,9 @@ error-announce-unavailable = No se puede contactar al bot ahora. El sorteo sigue
 
 ui-title = Sorteos by BS97
 ui-language = Idioma
-ui-language-system = El de Windows
-ui-theme = Tema
-ui-theme-system = El de Windows
+ui-language-system = Usar configuración del sistema
+ui-theme = Tema de la aplicación
+ui-theme-system = Usar configuración del sistema
 ui-theme-dark = Oscuro
 ui-theme-light = Claro
 ui-version = Versión { $version }
