@@ -2,7 +2,7 @@
   import type { IconName } from "./Icon.svelte";
 
   /** The window's pages, in menu order. Each page's icon has the same name. */
-  export const PAGES = ["giveaway", "rules", "blacklist", "history", "settings"] as const satisfies readonly IconName[];
+  export const PAGES = ["giveaway", "chests", "rules", "blacklist", "history", "settings"] as const satisfies readonly IconName[];
   export type Page = (typeof PAGES)[number];
 </script>
 

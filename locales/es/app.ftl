@@ -219,3 +219,24 @@ app-settings-channel-saved = Ahora se lee el chat de { $channel }.
 app-settings-account = Cuenta de Twitch
 app-settings-help = Ayuda
 app-settings-log-help = Cada problema que mostró la app queda guardado con su hora. Manda este archivo cuando reportes uno.
+nav-chests = Cofres Streamloots
+chests-intro = Sortea cofres de Streamloots entre quienes participan. Cada persona puede ganar más de uno; las reglas del sorteo y la blacklist siguen valiendo.
+chests-count = Cofres a regalar
+chests-pool = Quién puede ganar
+chests-pool-everyone = Todos los que participan
+chests-pool-subs = Solo suscriptores
+chests-draw = Sortear cofres
+chests-progress = { $given } de { $total } cofres regalados
+chests-how-to-gift = Streamloots no deja que las apps regalen cofres, así que regala cada uno desde tu panel de Streamloots y márcalo aquí. Si no encuentras a un ganador allí, aún no tiene cuenta en Streamloots: publica el mensaje en el chat para que se la cree con Twitch.
+chests-count-of = { $count ->
+    [one] 1 cofre
+   *[other] { $count } cofres
+}
+chests-copy-name = Copiar nombre
+chests-open-streamloots = Abrir Streamloots
+chests-copy-message = Copiar mensaje para el chat
+chests-clear = Limpiar lista
+chests-message-preview = Ver el mensaje para el chat
+app-settings-streamloots = Streamloots
+app-settings-streamloots-help = Tu página de Streamloots, donde los ganadores reciben sus cofres. Es el nombre de tu canal salvo que escribas otro. Streamloots aún no tiene inicio de sesión para apps, así que no hay nada que conectar.
+app-settings-streamloots-saved = Página de Streamloots: streamloots.com/{ $page }
