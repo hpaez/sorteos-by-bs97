@@ -7,6 +7,10 @@ writes it under the version that merging it will publish (the next patch, such a
 version in `Cargo.toml` when that one starts a new line). Pull requests that don't publish a new
 installer (docs, the bot server, CI) wait under **Unreleased** and join the next version.
 
+## [3.0.2](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.2)
+
+- Changelog: every merged pull request, written on each pull request into main ([#58](https://github.com/hpaez/sorteos-by-bs97/pull/58))
+
 ## [3.0.1](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.1)
 
 Light, dark or system theme, a side menu, chest giveaways for Streamloots, and an installer published
