@@ -112,7 +112,7 @@ Streamloots has no public API, so the app can't gift the chests itself.
 | **Bot server** | [Cloudflare Worker](https://developers.cloudflare.com/workers/) in TypeScript, holds the Twitch secret |
 | **Tests** | `cargo test`, [Vitest](https://vitest.dev) for the server |
 | **Tooling** | Clippy (pedantic), rustfmt, svelte-check, [mise](https://mise.jdx.dev) |
-| **Delivery** | GitHub Actions: CI on every pull request, `.msi` installers on every `v*` tag |
+| **Delivery** | GitHub Actions: CI on every pull request, a release with the `.msi` installers on every merge to `main` |
 
 ## 🧑‍💻 Development
 
@@ -150,7 +150,7 @@ mise run dev
 
 ```
 sorteos-by-bs97/
-├── .github/workflows/   # CI on every pull request, release on every v* tag
+├── .github/workflows/   # CI on every pull request, a release on every merge to main
 ├── app/
 │   ├── src/             # The window: Svelte components, typed command calls, theme and i18n
 │   └── src-tauri/       # Tauri app crate: wires the adapters and exposes the commands
@@ -167,14 +167,9 @@ sorteos-by-bs97/
 
 ### Releasing
 
-Set the version in the root `Cargo.toml` (numeric only, such as `3.1.0`), add it to the [changelog](CHANGELOG.md), merge, and push a matching tag:
+Every merge to `main` that changes the app publishes a release on its own: the **Release** workflow builds both installers and attaches them to a new GitHub release, so [the latest release](https://github.com/hpaez/sorteos-by-bs97/releases/latest) always has the newest version. Changes that only touch docs or the bot server don't release.
 
-```bash
-git tag v3.1.0
-git push origin v3.1.0
-```
-
-The **Release** workflow checks that the tag matches, builds both installers and opens a draft GitHub release with them.
+The version comes from the root `Cargo.toml`. When that version is already released, the next patch number is used (`3.0.1`, `3.0.2`…). To start a new line, raise it there (numeric only, such as `3.1.0`) and add it to the [changelog](CHANGELOG.md). A release can also be started by hand from the **Actions** tab.
 
 ## 🤝 Contributing
 

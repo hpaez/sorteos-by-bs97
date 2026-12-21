@@ -1,28 +1,72 @@
 name: Release
 
-# Pushing a tag such as v3.0.0 builds the Windows installers and opens a draft GitHub release
-# with them. Publish the draft by hand once it has been tried.
+# Every merge to main that changes the app publishes a release with the Windows installers, so
+# the latest version is always one download away. The version is the workspace's in Cargo.toml;
+# when that one is already released, the next patch number is used (3.0.0, 3.0.1, 3.0.2…).
+# Raise the major or minor number in Cargo.toml to start a new line (3.1.0).
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "server/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+# One release at a time, in merge order.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  installer:
-    name: Windows installers
-    runs-on: windows-latest
+  version:
+    name: Next version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      previous: ${{ steps.next.outputs.previous }}
     steps:
       - uses: actions/checkout@v4
-      - name: Tag matches the workspace version
+        with:
+          fetch-depth: 0
+      - id: next
         shell: bash
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match the workspace version $version"
+          base=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"/\1/p' Cargo.toml | head -1)
+          if [ -z "$base" ]; then
+            echo "::error::The workspace version in Cargo.toml must be numeric, such as 3.1.0"
             exit 1
           fi
+          line=${base%.*}
+          latest=$(git tag --list "v$line.*" | sed 's/^v//' | sort -V | tail -1)
+          newest=$(printf '%s\n%s\n' "$latest" "$base" | sort -V | tail -1)
+          if git rev-parse -q --verify "refs/tags/v$base" >/dev/null || [ "$newest" != "$base" ]; then
+            version="$line.$(( ${latest##*.} + 1 ))"
+          else
+            version=$base
+          fi
+          previous=$(git tag --list 'v*' | sort -V | tail -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "Releasing $version (previous tag: ${previous:-none})"
+
+  installer:
+    name: Windows installers
+    needs: version
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PREVIOUS: ${{ needs.version.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp the version
+        shell: bash
+        run: sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: jdx/mise-action@v5
@@ -31,12 +75,31 @@ jobs:
       - name: Window dependencies
         working-directory: app
         run: mise run install
+      - name: Release notes
+        shell: bash
+        run: |
+          {
+            echo "Download the installer in your language: **en-US** (English) or **es-ES** (Spanish)."
+            echo "It installs over any earlier version and keeps your settings."
+            echo
+            if [ -n "$PREVIOUS" ]; then
+              echo "Changes: https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION}"
+            fi
+            echo "See also [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)."
+          } > "$RUNNER_TEMP/notes.md"
+          {
+            echo "NOTES<<EOF_NOTES"
+            cat "$RUNNER_TEMP/notes.md"
+            echo "EOF_NOTES"
+          } >> "$GITHUB_ENV"
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: app
-          tagName: ${{ github.ref_name }}
-          releaseName: Sorteos by BS97 ${{ github.ref_name }}
-          releaseBody: See CHANGELOG.md for what changed. Download the .msi in your language (en-US or es-ES).
-          releaseDraft: true
+          tagName: v${{ env.VERSION }}
+          releaseName: Sorteos by BS97 v${{ env.VERSION }}
+          releaseBody: ${{ env.NOTES }}
+          releaseCommitish: ${{ github.sha }}
+          releaseDraft: false
+          prerelease: false
