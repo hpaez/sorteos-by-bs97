@@ -24,7 +24,33 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"]
+    "targets": [
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "BS97",
+    "copyright": "© 2026 Hugo Páez",
+    "category": "Utility",
+    "shortDescription": "Twitch chat giveaways",
+    "longDescription": "Run giveaways among the people in your Twitch chat: by activity or by keyword, with fair prize modes, winner countdowns and an optional bot that announces the results.",
+    "homepage": "https://github.com/hpaez/sorteos-by-bs97",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "wix": {
+        "upgradeCode": "43f8c94e-88b6-5eaa-b8f1-c3f6eb85ab84",
+        "language": [
+          "en-US",
+          "es-ES"
+        ]
+      }
+    }
   }
 }

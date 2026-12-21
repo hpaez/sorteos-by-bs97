@@ -35,6 +35,11 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all
 ```
 
+`mise run installer` (inside `app/`) builds the Windows installers, one in English and one in Spanish,
+into `target/release/bundle/msi/`. Windows Installer only accepts numeric versions, so the workspace version
+must be a release one (`3.0.0`, not `3.0.0-dev`). The installer fetches WebView2 if a PC lacks it, and its
+upgrade code is fixed in `tauri.conf.json` so new versions replace old ones instead of installing twice.
+
 ## Project rules
 
 - Code, comments, commits, pull requests and docs are written in English.
