@@ -75,4 +75,4 @@ issue first, since the window and installer need a few changes too.
 
 ## License
 
-By contributing you agree that your work is released under the [MIT License](LICENSE).
+By contributing you agree that your work is released under the [MIT License](LICENSE.md).
