@@ -6,6 +6,7 @@
 
 pub mod announce;
 pub mod chat;
+pub mod chests;
 pub mod clock;
 pub mod credentials;
 pub mod giveaway;
