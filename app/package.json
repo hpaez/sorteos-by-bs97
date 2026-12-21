@@ -1,6 +1,7 @@
 {
   "name": "sorteos-app-ui",
   "private": true,
+  "license": "MIT",
   "description": "Window of Sorteos by BS97 (Svelte, rendered by Tauri).",
   "type": "module",
   "engines": {
