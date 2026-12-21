@@ -92,6 +92,9 @@ export interface Settings {
   RespondSec: number;
   Announce: boolean;
   Language: Language | null;
+  Theme: Theme | null;
+  /** Streamloots page name; empty = same as the channel. */
+  Streamloots: string;
 }
 
 export const giveawaySettings = (): Promise<Settings> => invoke<Settings>("giveaway_settings");
@@ -255,3 +258,49 @@ export const onProblemLogged = (handler: (message: string) => void): Promise<Unl
 
 /** Shows errors.log in Explorer; rejects with a translated message if there is none yet. */
 export const showErrorLog = (): Promise<void> => invoke<void>("show_error_log");
+
+/** Mirrors `sorteo_core::chests::ChestPool`: who can win chests. */
+export type ChestPool = "everyone" | "subs";
+
+/** Mirrors `chests::ChestRow`: one winner and how many chests they get. */
+export interface ChestRow {
+  login: string;
+  display: string;
+  color: string;
+  chests: number;
+  /** Ticked off as gifted on Streamloots. */
+  given: boolean;
+}
+
+/** Mirrors `chests::ChestRound`: the last chest draw. */
+export interface ChestRound {
+  pool: ChestPool;
+  total: number;
+  given: number;
+  winners: ChestRow[];
+  pageUrl: string;
+  /** Chat lines that name the winners and say where to get the chests. */
+  message: string[];
+}
+
+/** Draws chests; rejects with a translated message when nobody can win. */
+export const drawChests = (count: number, pool: ChestPool): Promise<ChestRound> =>
+  invoke<ChestRound>("draw_chests", { count, pool });
+
+/** The last chest draw, or null before the first one. */
+export const chestRound = (): Promise<ChestRound | null> => invoke<ChestRound | null>("chest_round");
+
+export const markChestsGiven = (login: string, given: boolean): Promise<ChestRound | null> =>
+  invoke<ChestRound | null>("mark_chests_given", { login, given });
+
+export const clearChests = (): Promise<void> => invoke<void>("clear_chests");
+
+/** The Streamloots page name in use (the channel's unless another was saved). */
+export const streamlootsPage = (): Promise<string> => invoke<string>("streamloots_page");
+
+/** Saves a page name or address; empty goes back to the channel's. Resolves to the page in use. */
+export const setStreamlootsPage = (page: string): Promise<string> =>
+  invoke<string>("set_streamloots_page", { page });
+
+/** Opens the streamer's Streamloots page in the browser (the only Streamloots address allowed). */
+export const openStreamloots = (url: string): Promise<void> => openUrl(url);

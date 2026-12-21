@@ -2,6 +2,9 @@
   import {
     connectChat,
     openActivation,
+    openStreamloots,
+    setStreamlootsPage,
+    streamlootsPage,
     setChannel,
     setLanguage,
     setTheme,
@@ -28,6 +31,13 @@
   let { channel, user, languageChoice, onChannel, onUser, onLanguage }: Props = $props();
 
   let typed = $state("");
+  let page = $state("");
+  let typedPage = $state("");
+
+  // The page follows the channel until another one is saved.
+  $effect(() => {
+    if (channel) void streamlootsPage().then((p) => (page = p));
+  });
   let code = $state<SignInCode | null>(null);
   let notice = $state("");
   let error = $state("");
@@ -63,6 +73,15 @@
       typed = "";
       await connectChat();
       return $t("app-settings-channel-saved", { channel: saved });
+    });
+  }
+
+  function changePage(event: SubmitEvent): void {
+    event.preventDefault();
+    void attempt(async () => {
+      page = await setStreamlootsPage(typedPage);
+      typedPage = "";
+      return $t("app-settings-streamloots-saved", { page });
     });
   }
 
@@ -133,6 +152,20 @@
       <p class="hint">{$t("setup-sign-in-why")}</p>
       <div><button class="primary" onclick={signIn}>{$t("setup-sign-in")}</button></div>
     {/if}
+  </section>
+
+  <section>
+    <h3>{$t("app-settings-streamloots")}</h3>
+    <p class="hint">{$t("app-settings-streamloots-help")}</p>
+    <form onsubmit={changePage}>
+      <input bind:value={typedPage} placeholder={page} aria-label={$t("app-settings-streamloots")} />
+      <button type="submit">{$t("setup-save")}</button>
+    </form>
+    <div>
+      <button onclick={() => openStreamloots(`https://www.streamloots.com/${page}`)} disabled={!page}>
+        {$t("chests-open-streamloots")}
+      </button>
+    </div>
   </section>
 
   <section>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
+  import ChestsPanel from "./components/ChestsPanel.svelte";
   import BlacklistPanel from "./components/BlacklistPanel.svelte";
   import HistoryPanel from "./components/HistoryPanel.svelte";
   import ParticipantsPanel from "./components/ParticipantsPanel.svelte";
@@ -70,6 +71,7 @@
         <Stage />
         <ParticipantsPanel />
       </div>
+      <div hidden={page !== "chests"}><ChestsPanel /></div>
       <div class="narrow" hidden={page !== "rules"}><SettingsColumn signedIn={user !== null} /></div>
       <div class="narrow" hidden={page !== "blacklist"}><BlacklistPanel /></div>
       <div class="narrow" hidden={page !== "history"}><HistoryPanel /></div>

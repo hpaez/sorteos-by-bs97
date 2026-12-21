@@ -221,3 +221,24 @@ app-settings-channel-saved = Now reading the chat of { $channel }.
 app-settings-account = Twitch account
 app-settings-help = Help
 app-settings-log-help = Every problem the app showed is saved with its time. Send this file along when you report one.
+nav-chests = Streamloots chests
+chests-intro = Draw Streamloots chests among the people taking part. Everyone can win more than one; the giveaway rules and the blacklist still apply.
+chests-count = Chests to give
+chests-pool = Who can win
+chests-pool-everyone = Everyone taking part
+chests-pool-subs = Subscribers only
+chests-draw = Draw chests
+chests-progress = { $given } of { $total } chests gifted
+chests-how-to-gift = Streamloots doesn't let apps gift chests, so gift each one from your Streamloots dashboard and tick it here. If a winner can't be found there, they don't have a Streamloots account yet: post the chat message so they create one with Twitch.
+chests-count-of = { $count ->
+    [one] 1 chest
+   *[other] { $count } chests
+}
+chests-copy-name = Copy name
+chests-open-streamloots = Open Streamloots
+chests-copy-message = Copy chat message
+chests-clear = Clear list
+chests-message-preview = See the chat message
+app-settings-streamloots = Streamloots
+app-settings-streamloots-help = Your Streamloots page, where winners get their chests. It's your channel's name unless you type another. Streamloots has no sign-in for apps yet, so there's nothing to connect.
+app-settings-streamloots-saved = Streamloots page: streamloots.com/{ $page }
