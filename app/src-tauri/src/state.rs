@@ -11,7 +11,7 @@ use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
 use sorteo_core::random::OsRandom;
 use sorteo_core::rules::{DEFAULT_BOTS, parse_names};
-use sorteo_core::settings::{Language, Settings};
+use sorteo_core::settings::{Language, Settings, Theme};
 use sorteo_core::storage::{Store, StoreError};
 use sorteo_i18n::{Translator, pick_language};
 
@@ -88,6 +88,18 @@ impl<S: Store> AppState<S> {
     pub fn set_language(&self, language: Option<Language>) -> Result<Language, StoreError> {
         self.update_settings(|s| s.language = language)
             .map(|()| self.language())
+    }
+
+    /// The streamer's colour choice; `None` follows Windows.
+    pub fn theme(&self) -> Option<Theme> {
+        self.lock().settings.theme
+    }
+
+    /// # Errors
+    ///
+    /// The settings file couldn't be written; the choice still applies until the app closes.
+    pub fn set_theme(&self, theme: Option<Theme>) -> Result<(), StoreError> {
+        self.update_settings(|s| s.theme = theme)
     }
 
     /// The channel whose chat is read. Empty until the first-run setup.

@@ -17,6 +17,7 @@
     type Language,
   } from "./lib/api";
   import { language, t } from "./lib/i18n";
+  import { themeChoice } from "./lib/theme";
 
   let version = $state("");
   let chosen = $state<Language | "system">("system");
@@ -31,6 +32,7 @@
       version = info.version;
       language.set(info.language);
       chosen = info.languageChosen ? info.language : "system";
+      themeChoice.set(info.theme);
       problems = info.loadErrors;
       channel = info.channel;
       loaded = true;

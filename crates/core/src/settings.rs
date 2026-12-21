@@ -79,6 +79,14 @@ pub enum Language {
     Es,
 }
 
+/// Colours of the window. `None` in [`Settings::theme`] follows Windows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    Dark,
+    Light,
+}
+
 /// Keyword suggested on first run. The streamer can use any other.
 pub const DEFAULT_KEYWORD: &str = "!sorteo";
 /// Most prizes in one giveaway.
@@ -122,6 +130,8 @@ pub struct Settings {
     pub announce: bool,
     /// `None` follows the Windows display language.
     pub language: Option<Language>,
+    /// `None` follows Windows' light or dark mode.
+    pub theme: Option<Theme>,
 }
 
 impl Default for Settings {
@@ -145,6 +155,7 @@ impl Default for Settings {
             respond_sec: 60,
             announce: true,
             language: None,
+            theme: None,
         }
     }
 }
@@ -256,9 +267,11 @@ mod tests {
             entry: EntryMode::Keyword,
             repeat: true,
             language: Some(Language::Es),
+            theme: Some(Theme::Light),
             ..Settings::default()
         };
         let v: serde_json::Value = serde_json::to_value(&s).unwrap();
+        assert_eq!(v["Theme"], "light");
         assert_eq!(v["Dist"], 4);
         assert_eq!(v["Entry"], 1);
         assert_eq!(v["Language"], "es");
@@ -266,5 +279,6 @@ mod tests {
         let back: Settings = serde_json::from_value(v).unwrap();
         assert_eq!(back.dist, DistMode::Biased);
         assert_eq!(back.language, Some(Language::Es));
+        assert_eq!(back.theme, Some(Theme::Light));
     }
 }

@@ -58,6 +58,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
+            commands::set_theme,
             commands::set_channel,
             commands::signed_in_user,
             commands::sign_in_start,
