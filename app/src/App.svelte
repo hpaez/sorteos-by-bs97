@@ -15,6 +15,7 @@
     onLanguageChanged,
     signedInUser,
     type Language,
+    type Theme,
   } from "./lib/api";
   import { language, t } from "./lib/i18n";
   import { themeChoice } from "./lib/theme";
