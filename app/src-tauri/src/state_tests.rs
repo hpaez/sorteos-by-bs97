@@ -261,3 +261,13 @@ fn a_refused_command_saves_nothing() {
         Err(CommandError::NoDrawPending)
     );
 }
+
+#[test]
+fn the_theme_choice_is_saved() {
+    let state = AppState::load(MemoryStore::default(), None);
+    assert_eq!(state.theme(), None);
+    state.set_theme(Some(Theme::Light)).unwrap();
+    assert_eq!(state.theme(), Some(Theme::Light));
+    let saved = state.store.saved.lock().unwrap().clone().unwrap();
+    assert_eq!(saved.theme, Some(Theme::Light));
+}

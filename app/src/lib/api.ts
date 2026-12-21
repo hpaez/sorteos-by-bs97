@@ -10,6 +10,9 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 /** Mirrors `sorteo_core::settings::Language` (serialized in lowercase). */
 export type Language = "en" | "es";
 
+/** Mirrors `sorteo_core::settings::Theme`; `null` follows Windows. */
+export type Theme = "dark" | "light";
+
 /** Mirrors `commands::AppInfo`. */
 export interface AppInfo {
   version: string;
@@ -17,6 +20,8 @@ export interface AppInfo {
   language: Language;
   /** Whether the streamer chose it (`false` means it follows Windows). */
   languageChosen: boolean;
+  /** The streamer's colour choice; `null` follows Windows' light or dark mode. */
+  theme: Theme | null;
   /** The channel whose chat is read; empty on first run. */
   channel: string;
   /** Problems met while loading the saved files, already translated. */
@@ -28,6 +33,9 @@ export const appInfo = (): Promise<AppInfo> => invoke<AppInfo>("app_info");
 /** Saves the choice; `null` goes back to following Windows. Resolves to the language in use. */
 export const setLanguage = (language: Language | null): Promise<Language> =>
   invoke<Language>("set_language", { language });
+
+/** Saves the colour choice; `null` follows Windows. */
+export const setTheme = (theme: Theme | null): Promise<void> => invoke<void>("set_theme", { theme });
 
 /** Emitted by the Rust side whenever the language in use changes. */
 export const onLanguageChanged = (handler: (language: Language) => void): Promise<UnlistenFn> =>

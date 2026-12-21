@@ -8,7 +8,7 @@ use serde::Serialize;
 use sorteo_core::clock::{Clock, SystemClock};
 use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
-use sorteo_core::settings::{Language, Settings};
+use sorteo_core::settings::{Language, Settings, Theme};
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
@@ -33,6 +33,8 @@ pub struct AppInfo {
     version: &'static str,
     language: Language,
     language_chosen: bool,
+    /// `None` follows Windows' light or dark mode.
+    theme: Option<Theme>,
     /// Empty on first run: the window shows the setup assistant.
     channel: String,
     load_errors: Vec<String>,
@@ -45,6 +47,7 @@ pub fn app_info(state: Shared<'_>) -> AppInfo {
         version: sorteo_core::VERSION,
         language: state.language(),
         language_chosen: state.chosen_language().is_some(),
+        theme: state.theme(),
         channel: state.channel(),
         load_errors: state
             .load_errors()
@@ -71,6 +74,18 @@ pub fn set_language(
     // Only fails if no window listens, which is harmless.
     let _ = app.emit(LANGUAGE_CHANGED, in_use);
     Ok(in_use)
+}
+
+/// Saves the colour choice (`None` follows Windows).
+///
+/// # Errors
+///
+/// The settings file couldn't be written; the message is translated.
+#[tauri::command]
+pub fn set_theme(state: Shared<'_>, theme: Option<Theme>) -> Result<(), String> {
+    state
+        .set_theme(theme)
+        .map_err(|e| state.report(state.translator().store_error(e)))
 }
 
 /// Saves the channel to read; returns it normalized.
