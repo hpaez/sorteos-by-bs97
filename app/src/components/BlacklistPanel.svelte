@@ -78,7 +78,7 @@
     gap: 0.5rem;
     padding: 1rem;
     border-radius: 10px;
-    background: #1f1f23;
+    background: var(--surface);
   }
   h3 {
     margin: 0;
@@ -91,7 +91,7 @@
     overflow-y: auto;
     list-style: none;
     border-radius: 6px;
-    background: #26262c;
+    background: var(--surface-2);
   }
   label {
     display: flex;
@@ -110,6 +110,6 @@
   .hint {
     margin: 0;
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
 </style>

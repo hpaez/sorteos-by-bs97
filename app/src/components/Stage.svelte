@@ -161,7 +161,7 @@
     gap: 0.75rem;
     padding: 1.25rem;
     border-radius: 10px;
-    background: #1f1f23;
+    background: var(--surface);
   }
   .head {
     display: flex;
@@ -179,13 +179,13 @@
     min-height: 6rem;
     padding: 1rem;
     border-radius: 10px;
-    background: radial-gradient(circle at 50% 40%, #2d2140, #18181b);
-    border: 2px solid #3a2d55;
+    background: radial-gradient(circle at 50% 40%, var(--drum-from), var(--sunken));
+    border: 2px solid var(--drum-border);
     text-align: center;
   }
   .drum.spinning {
-    border-color: #9147ff;
-    box-shadow: 0 0 24px #9147ff55;
+    border-color: var(--accent);
+    box-shadow: 0 0 24px var(--glow);
   }
   .flash {
     font-size: 2.25rem;
@@ -193,7 +193,7 @@
     letter-spacing: 0.02em;
   }
   .names {
-    color: #adadb8;
+    color: var(--muted);
   }
   .winners {
     display: flex;
@@ -209,7 +209,7 @@
     gap: 0.5rem;
   }
   .prize {
-    color: #bf94ff;
+    color: var(--accent-text);
   }
   .actions {
     display: flex;
@@ -217,14 +217,14 @@
     gap: 0.5rem;
   }
   .primary {
-    background: #9147ff;
-    border-color: #9147ff;
+    background: var(--accent);
+    border-color: var(--accent);
     color: white;
     font-weight: 700;
   }
   .hint {
     margin: 0;
     font-size: 0.85rem;
-    color: #adadb8;
+    color: var(--muted);
   }
 </style>

@@ -57,7 +57,7 @@
     bottom: 0;
     z-index: 5;
     gap: 1rem;
-    border-top: 1px solid #26262c;
+    border-top: 1px solid var(--surface-2);
   }
   .problem {
     overflow: hidden;
@@ -71,16 +71,16 @@
     gap: 1rem;
   }
   .dot.ok {
-    color: #00c853;
+    color: var(--ok);
   }
   .dot.bad {
-    color: #eb0400;
+    color: var(--bad);
   }
   .link {
     padding: 0 0.25rem;
     border: none;
     background: none;
-    color: #bf94ff;
+    color: var(--accent-text);
     font-size: inherit;
     cursor: pointer;
   }

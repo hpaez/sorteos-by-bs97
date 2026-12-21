@@ -96,13 +96,13 @@
     margin: 3rem auto;
     padding: 2rem;
     border-radius: 12px;
-    background: #1f1f23;
+    background: var(--surface);
   }
   h2 {
     margin-top: 0;
   }
   .hint {
-    color: #adadb8;
+    color: var(--muted);
   }
   .code {
     margin: 1.5rem 0;
@@ -110,7 +110,7 @@
     font-weight: 700;
     letter-spacing: 0.2em;
     text-align: center;
-    color: #a970ff;
+    color: var(--accent-text);
   }
   .actions {
     display: flex;
