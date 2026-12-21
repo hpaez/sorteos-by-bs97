@@ -131,6 +131,28 @@ impl<S: Store> AppState<S> {
         Ok(())
     }
 
+    /// The Streamloots page name: the one saved, or the channel's.
+    pub fn streamloots_page(&self) -> String {
+        let g = self.lock();
+        if g.settings.streamloots.is_empty() {
+            g.settings.channel.clone()
+        } else {
+            g.settings.streamloots.clone()
+        }
+    }
+
+    /// Saves the Streamloots page, typed as a name or as its address; empty goes back to the
+    /// channel's. Returns the page now in use.
+    ///
+    /// # Errors
+    ///
+    /// The settings file couldn't be written; the page still applies until the app closes.
+    pub fn set_streamloots_page(&self, typed: &str) -> Result<String, StoreError> {
+        let page = normalize_channel(typed);
+        self.update_settings(|s| s.streamloots = page)?;
+        Ok(self.streamloots_page())
+    }
+
     /// The giveaway settings, as the settings column shows them.
     pub fn giveaway_settings(&self) -> Settings {
         self.lock().settings.clone()
@@ -149,6 +171,8 @@ impl<S: Store> AppState<S> {
         let mut next = Settings {
             channel: std::mem::take(&mut g.settings.channel),
             language: g.settings.language,
+            theme: g.settings.theme,
+            streamloots: std::mem::take(&mut g.settings.streamloots),
             ..edited
         };
         next.normalize();
@@ -274,7 +298,7 @@ fn sorted(g: &Giveaway) -> Vec<String> {
     names
 }
 
-/// `@BS97`, `bs97` or `https://www.twitch.tv/bs97` → `bs97`.
+/// `@BS97`, `bs97` or `https://www.twitch.tv/bs97` → `bs97` (Streamloots addresses too).
 fn normalize_channel(typed: &str) -> String {
     let name = typed.trim().trim_end_matches('/');
     let name = name.rsplit('/').next().unwrap_or(name);

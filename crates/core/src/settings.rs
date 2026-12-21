@@ -132,6 +132,8 @@ pub struct Settings {
     pub language: Option<Language>,
     /// `None` follows Windows' light or dark mode.
     pub theme: Option<Theme>,
+    /// The streamer's Streamloots page (`streamloots.com/<name>`). Empty = same as the channel.
+    pub streamloots: String,
 }
 
 impl Default for Settings {
@@ -156,6 +158,7 @@ impl Default for Settings {
             announce: true,
             language: None,
             theme: None,
+            streamloots: String::new(),
         }
     }
 }

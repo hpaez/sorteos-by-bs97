@@ -271,3 +271,28 @@ fn the_theme_choice_is_saved() {
     let saved = state.store.saved.lock().unwrap().clone().unwrap();
     assert_eq!(saved.theme, Some(Theme::Light));
 }
+
+#[test]
+fn the_streamloots_page_follows_the_channel_until_one_is_typed() {
+    let state = AppState::load(MemoryStore::default(), None);
+    state.set_channel("BS97").unwrap();
+    assert_eq!(state.streamloots_page(), "bs97");
+    assert_eq!(
+        state
+            .set_streamloots_page("https://www.streamloots.com/OtroNombre/")
+            .unwrap(),
+        "otronombre"
+    );
+    assert_eq!(state.set_streamloots_page("  ").unwrap(), "bs97");
+}
+
+#[test]
+fn saving_giveaway_settings_keeps_the_choices_made_elsewhere() {
+    let state = AppState::load(MemoryStore::default(), None);
+    let loaded_earlier = state.giveaway_settings();
+    state.set_theme(Some(Theme::Dark)).unwrap();
+    state.set_streamloots_page("cofres").unwrap();
+    let saved = state.save_giveaway_settings(loaded_earlier).unwrap();
+    assert_eq!(saved.theme, Some(Theme::Dark));
+    assert_eq!(saved.streamloots, "cofres");
+}

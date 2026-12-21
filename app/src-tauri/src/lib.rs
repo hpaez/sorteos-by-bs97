@@ -2,6 +2,7 @@
 //! Nothing below this crate knows about Tauri.
 
 mod chat;
+mod chests;
 mod commands;
 mod demo;
 mod participants;
@@ -14,6 +15,7 @@ use sorteo_storage::{ErrorLog, JsonStore, KeyringVault};
 use tauri::{Emitter, Manager};
 
 use crate::chat::ChatRunner;
+use crate::chests::Chests;
 use crate::demo::DemoRunner;
 use crate::problems::Problems;
 use crate::sign_in::SignIn;
@@ -55,6 +57,7 @@ pub fn run() {
         .manage(SignIn::for_app(vault))
         .manage(ChatRunner::default())
         .manage(DemoRunner::default())
+        .manage(Chests::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
@@ -86,6 +89,12 @@ pub fn run() {
             commands::cancel_draw,
             commands::reroll,
             commands::new_round,
+            commands::draw_chests,
+            commands::chest_round,
+            commands::mark_chests_given,
+            commands::clear_chests,
+            commands::streamloots_page,
+            commands::set_streamloots_page,
             commands::recent_problems,
             commands::show_error_log
         ])

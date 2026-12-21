@@ -7,6 +7,8 @@ winners-announcement = { $count ->
 }
 # A winner with several prizes: "Ana × 3".
 winner-with-count = { $name } × { $count }
+chests-winners = 🎁 Streamloots chests: { $list }
+chests-claim = Winners: open { $url } with your Twitch account to get your chests. No Streamloots account yet? Create one there with Twitch, it takes a minute.
 
 ## Why someone is not taking part
 
