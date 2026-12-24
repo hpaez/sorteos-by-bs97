@@ -7,6 +7,10 @@ writes it under the version that merging it will publish (the next patch, such a
 version in `Cargo.toml` when that one starts a new line). Pull requests that don't publish a new
 installer (docs, the bot server, CI) wait under **Unreleased** and join the next version.
 
+## Unreleased
+
+- Dependencies: Dependabot updates for the app, the server and the actions ([#60](https://github.com/hpaez/sorteos-by-bs97/pull/60))
+
 ## [3.0.3](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.3)
 
 - App: offer new versions from GitHub and install them in one click ([#59](https://github.com/hpaez/sorteos-by-bs97/pull/59))
