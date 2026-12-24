@@ -150,7 +150,7 @@ jobs:
           # Published below, once latest.json is in it: until then apps keep reading the last one.
           releaseDraft: true
           prerelease: false
-          includeUpdaterJson: false
+          uploadUpdaterJson: false
       - name: Publish with the update manifest
         shell: bash
         env:

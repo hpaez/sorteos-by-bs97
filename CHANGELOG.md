@@ -16,6 +16,7 @@ installer (docs, the bot server, CI) wait under **Unreleased** and join the next
 - Dependencies: Dependabot updates for the app, the server and the actions ([#60](https://github.com/hpaez/sorteos-by-bs97/pull/60))
 - Dependencies: Bump the "app" group with 2 updates across multiple ecosystems ([#62](https://github.com/hpaez/sorteos-by-bs97/pull/62))
 - Dependencies: Bump the actions group with 2 updates ([#61](https://github.com/hpaez/sorteos-by-bs97/pull/61))
+- Release: use tauri-action v1's name for the updater option ([#64](https://github.com/hpaez/sorteos-by-bs97/pull/64))
 
 ## [3.0.3](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.3)
 
