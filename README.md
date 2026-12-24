@@ -167,7 +167,9 @@ sorteos-by-bs97/
 
 ### Releasing
 
-Every merge to `main` that changes the app publishes a release on its own: the **Release** workflow builds both installers and attaches them to a new GitHub release, so [the latest release](https://github.com/hpaez/sorteos-by-bs97/releases/latest) always has the newest version. Changes that only touch docs or the bot server don't release.
+Every merge to `main` that changes the app publishes a release on its own: the **Release** workflow builds both installers and attaches them to a new GitHub release, so [the latest release](https://github.com/hpaez/sorteos-by-bs97/releases/latest) always has the newest version. Changes that only touch docs, the bot server or `.github/` don't release.
+
+[Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. Merging the app's one publishes a release; the bot server still has to be deployed by hand.
 
 The version comes from the root `Cargo.toml`. When that version is already released, the next patch number is used (`3.0.1`, `3.0.2`…). To start a new line, raise it there (numeric only, such as `3.1.0`) and add it to the [changelog](CHANGELOG.md). A release can also be started by hand from the **Actions** tab.
 

@@ -1,0 +1,63 @@
+version: 2
+
+# The app's Rust crates and npm packages share one pull request: `tauri build` refuses to run when
+# a Tauri crate and its npm package are on different minor versions, and each merge publishes a
+# release. Majors are left out so that one breaking update doesn't hold back the rest.
+multi-ecosystem-groups:
+  app:
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: America/Santiago
+    commit-message:
+      prefix: Dependencies
+
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    multi-ecosystem-group: app
+    patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: npm
+    directory: /app
+    multi-ecosystem-group: app
+    patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: npm
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: America/Santiago
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: Dependencies
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # Follows the Node.js LTS pinned in server/mise.toml; raise both together.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago
+    commit-message:
+      prefix: Dependencies
+    groups:
+      actions:
+        patterns: ['*']

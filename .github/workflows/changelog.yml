@@ -33,6 +33,7 @@ jobs:
       NUMBER: ${{ github.event.pull_request.number }}
       TITLE: ${{ github.event.pull_request.title }}
       BRANCH: ${{ github.event.pull_request.head.ref }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +52,7 @@ jobs:
           releases=no
           while IFS= read -r file; do
             case "$file" in
-              *.md | server/* | .github/workflows/ci.yml | .github/workflows/changelog.yml | .github/scripts/*) ;;
+              *.md | server/* | .github/*) ;;
               *) releases=yes ;;
             esac
           done < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --paginate --jq '.[].filename')
@@ -83,8 +84,13 @@ jobs:
         env:
           BLOB: ${{ steps.write.outputs.blob }}
         run: |
+          message="Changelog: add #$NUMBER"
+          # Dependabot stops updating a branch with someone else's commits unless they say this.
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then
+            message="$message [dependabot skip]"
+          fi
           gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md" \
-            -f message="Changelog: add #$NUMBER" \
+            -f message="$message" \
             -f content="$(base64 -w0 "$RUNNER_TEMP/CHANGELOG.md")" \
             -f sha="$BLOB" -f branch="$BRANCH" --jq '.commit.sha'
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH"

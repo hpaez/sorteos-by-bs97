@@ -12,9 +12,7 @@ on:
     paths-ignore:
       - "**.md"
       - "server/**"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/changelog.yml"
-      - ".github/scripts/**"
+      - ".github/**"
   workflow_dispatch:
 
 # One release at a time, in merge order.
