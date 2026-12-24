@@ -17,6 +17,7 @@ use sorteo_core::reroll::RerollError;
 use sorteo_core::rules::Ineligible;
 use sorteo_core::settings::Language;
 use sorteo_core::storage::{Document, StoreError, StoreErrorKind};
+use sorteo_core::update::UpdateError;
 use sorteo_core::winners::{Response, WinnerGroup};
 use unic_langid::{LanguageIdentifier, langid};
 
@@ -346,6 +347,17 @@ impl Translator {
             SignInError::Network => "error-sign-in-network",
             SignInError::Expired => "error-sign-in-expired",
             SignInError::Failed => "error-sign-in-failed",
+        };
+        self.format(id, None)
+    }
+
+    /// Why the new version wasn't installed.
+    #[must_use]
+    pub fn update_error(&self, error: UpdateError) -> String {
+        let id = match error {
+            UpdateError::GiveawayInProgress => "error-update-giveaway",
+            UpdateError::Download => "error-update-download",
+            UpdateError::Install => "error-update-install",
         };
         self.format(id, None)
     }

@@ -10,6 +10,7 @@ mod problems;
 mod round;
 mod sign_in;
 mod state;
+mod updates;
 
 use sorteo_storage::{ErrorLog, JsonStore, KeyringVault};
 use tauri::{Emitter, Manager};
@@ -20,6 +21,7 @@ use crate::demo::DemoRunner;
 use crate::problems::Problems;
 use crate::sign_in::SignIn;
 use crate::state::AppState;
+use crate::updates::Updates;
 
 /// Event: a problem was shown and logged; payload is its message.
 const PROBLEM_LOGGED: &str = "problem-logged";
@@ -43,6 +45,7 @@ pub fn run() {
         .expect("an in-memory credential store can always be created");
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
             app.state::<AppState<JsonStore>>()
@@ -58,6 +61,7 @@ pub fn run() {
         .manage(ChatRunner::default())
         .manage(DemoRunner::default())
         .manage(Chests::default())
+        .manage(Updates::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
@@ -96,7 +100,9 @@ pub fn run() {
             commands::streamloots_page,
             commands::set_streamloots_page,
             commands::recent_problems,
-            commands::show_error_log
+            commands::show_error_log,
+            commands::check_update,
+            commands::install_update
         ])
         .run(tauri::generate_context!())
         .expect("Tauri starts");

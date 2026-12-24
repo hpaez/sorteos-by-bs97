@@ -240,3 +240,16 @@ fn chest_winners_fit_in_chat_lines_and_end_with_where_to_claim() {
     let named: usize = lines.iter().map(|l| l.matches('@').count()).sum();
     assert_eq!(named, 60);
 }
+
+#[test]
+fn update_errors_are_translated() {
+    let es = Translator::new(Language::Es);
+    assert!(
+        es.update_error(UpdateError::GiveawayInProgress)
+            .starts_with("Hay un sorteo en curso")
+    );
+    let en = Translator::new(Language::En);
+    for error in [UpdateError::Download, UpdateError::Install] {
+        assert!(en.update_error(error).contains("new version"));
+    }
+}

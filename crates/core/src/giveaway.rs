@@ -12,7 +12,7 @@ use crate::modes::{DrawError, Entrant, Outcome};
 use crate::random::RandomSource;
 use crate::reroll::RerollError;
 use crate::rules::{self, EntryContext, Ineligible};
-use crate::settings::Settings;
+use crate::settings::{EntryMode, Settings};
 use crate::storage::SavedState;
 use crate::tickets;
 
@@ -156,6 +156,15 @@ impl Giveaway {
     #[must_use]
     pub fn is_open(&self) -> bool {
         self.state == RoundState::Open
+    }
+
+    /// Whether closing the app now would lose a giveaway: the round was closed, is being drawn
+    /// or shows its winners, or people already typed the keyword to enter.
+    #[must_use]
+    pub fn in_progress(&self) -> bool {
+        !self.is_open()
+            || (self.settings.entry == EntryMode::Keyword
+                && self.users.values().any(|u| u.keyword_at > 0))
     }
 
     /// Moment activity is measured against: now while open, the closing time afterwards.
