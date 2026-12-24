@@ -7,10 +7,13 @@ writes it under the version that merging it will publish (the next patch, such a
 version in `Cargo.toml` when that one starts a new line). Pull requests that don't publish a new
 installer (docs, the bot server, CI) wait under **Unreleased** and join the next version.
 
+## Unreleased
+
+- Dependencies: Bump typescript from 5.9.3 to 6.0.3 in /server ([#63](https://github.com/hpaez/sorteos-by-bs97/pull/63))
+
 ## [3.0.4](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.4)
 
 - Dependencies: Dependabot updates for the app, the server and the actions ([#60](https://github.com/hpaez/sorteos-by-bs97/pull/60))
-- Dependencies: Bump typescript from 5.9.3 to 6.0.3 in /server ([#63](https://github.com/hpaez/sorteos-by-bs97/pull/63))
 - Dependencies: Bump the "app" group with 2 updates across multiple ecosystems ([#62](https://github.com/hpaez/sorteos-by-bs97/pull/62))
 - Dependencies: Bump the actions group with 2 updates ([#61](https://github.com/hpaez/sorteos-by-bs97/pull/61))
 
