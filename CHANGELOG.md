@@ -10,6 +10,7 @@ installer (docs, the bot server, CI) wait under **Unreleased** and join the next
 ## Unreleased
 
 - Dependencies: Dependabot updates for the app, the server and the actions ([#60](https://github.com/hpaez/sorteos-by-bs97/pull/60))
+- Dependencies: Bump typescript from 5.9.3 to 6.0.3 in /server ([#63](https://github.com/hpaez/sorteos-by-bs97/pull/63))
 
 ## [3.0.3](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.3)
 
