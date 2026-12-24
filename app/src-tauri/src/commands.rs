@@ -10,6 +10,7 @@ use sorteo_core::clock::{Clock, SystemClock};
 use sorteo_core::giveaway::{CommandError, Giveaway};
 use sorteo_core::models::HistoryEntry;
 use sorteo_core::settings::{Language, Settings, Theme};
+use sorteo_core::update::UpdateError;
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
@@ -21,6 +22,7 @@ use crate::problems::Problem;
 use crate::round::{self, Round};
 use crate::sign_in::{SignIn, SignInCode};
 use crate::state::AppState;
+use crate::updates::{self, NewVersion, Updates};
 
 /// Event sent to the window when the language in use changes.
 pub const LANGUAGE_CHANGED: &str = "language-changed";
@@ -455,4 +457,36 @@ pub fn show_error_log(app: AppHandle, state: Shared<'_>) -> Result<(), String> {
     app.opener()
         .reveal_item_in_dir(path)
         .map_err(|e| e.to_string())
+}
+
+/// The newer version to offer, or `None`.
+#[tauri::command]
+pub async fn check_update(
+    app: AppHandle,
+    state: Shared<'_>,
+    updates: State<'_, Updates>,
+) -> Result<Option<NewVersion>, ()> {
+    Ok(updates.check(&app, state.language()).await)
+}
+
+/// Installs the version found and restarts into it, so it only returns when it couldn't.
+///
+/// # Errors
+///
+/// A giveaway is in progress, or the download or the installer failed; the message is
+/// translated.
+#[tauri::command]
+pub async fn install_update(
+    app: AppHandle,
+    state: Shared<'_>,
+    chests: State<'_, Chests>,
+    updates: State<'_, Updates>,
+) -> Result<(), String> {
+    match updates.install(|| updates::busy(&state, &chests)).await {
+        // On Windows the installer has already closed the app and opens it again.
+        Ok(()) => app.restart(),
+        // Not a problem to log: the streamer only has to wait.
+        Err(e @ UpdateError::GiveawayInProgress) => Err(state.translator().update_error(e)),
+        Err(e) => Err(state.report(state.translator().update_error(e))),
+    }
 }

@@ -242,3 +242,14 @@ chests-message-preview = See the chat message
 app-settings-streamloots = Streamloots
 app-settings-streamloots-help = Your Streamloots page, where winners get their chests. It's your channel's name unless you type another. Streamloots has no sign-in for apps yet, so there's nothing to connect.
 app-settings-streamloots-saved = Streamloots page: streamloots.com/{ $page }
+
+## Updates
+
+update-available = Version { $version } is available
+update-restart-hint = Installing closes the app and opens it again. Your settings stay; the chat read so far starts over.
+update-install = Update and restart
+update-installing = Downloading…
+update-later = Later
+error-update-giveaway = A giveaway is in progress or there are chests still to gift. Finish first, or update the next time you open the app.
+error-update-download = The new version couldn't be downloaded. Check your connection and try again.
+error-update-install = The new version couldn't be installed. Try again, or download it from GitHub.

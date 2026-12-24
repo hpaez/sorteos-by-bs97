@@ -17,6 +17,10 @@ on:
       - ".github/scripts/**"
   workflow_dispatch:
 
+# Installed apps read latest.json from the newest release to update themselves, and only accept
+# installers signed with the key whose public half is in tauri.conf.json. The private key and its
+# password are the TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD secrets.
+#
 # One release at a time, in merge order.
 concurrency:
   group: release
@@ -78,11 +82,31 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       PREVIOUS: ${{ needs.version.outputs.previous }}
       CHANGES: ${{ needs.version.outputs.notes }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check the signing key
+        shell: bash
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret (README, Releasing) and run this again"
+            exit 1
+          fi
+          if jq -e '.plugins.updater.pubkey == "set-me"' app/src-tauri/tauri.conf.json > /dev/null; then
+            echo "::error::Put the public key in app/src-tauri/tauri.conf.json (README, Releasing)"
+            exit 1
+          fi
       - name: Stamp the version
         shell: bash
         run: sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
+      # Only here, so building an installer on a developer's computer needs no key.
+      - name: Sign the installers for updates
+        shell: bash
+        run: |
+          config=app/src-tauri/tauri.conf.json
+          jq '.bundle.createUpdaterArtifacts = true' "$config" > "$RUNNER_TEMP/config.json"
+          cp "$RUNNER_TEMP/config.json" "$config"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: jdx/mise-action@v5
@@ -123,5 +147,17 @@ jobs:
           releaseName: Sorteos by BS97 v${{ env.VERSION }}
           releaseBody: ${{ env.NOTES }}
           releaseCommitish: ${{ github.sha }}
-          releaseDraft: false
+          # Published below, once latest.json is in it: until then apps keep reading the last one.
+          releaseDraft: true
           prerelease: false
+          includeUpdaterJson: false
+      - name: Publish with the update manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/update_manifest.py --version "$VERSION" --notes "$CHANGES" \
+            --repo "$GITHUB_REPOSITORY" --config app/src-tauri/tauri.conf.json \
+            --installers target/release/bundle/msi --output latest.json
+          gh release upload "v$VERSION" latest.json --clobber
+          gh release edit "v$VERSION" --draft=false --latest

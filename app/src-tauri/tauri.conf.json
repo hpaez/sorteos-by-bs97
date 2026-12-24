@@ -52,5 +52,14 @@
         ]
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "set-me",
+      "endpoints": [
+        "https://github.com/hpaez/sorteos-by-bs97/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
+    }
   }
 }

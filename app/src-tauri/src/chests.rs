@@ -67,6 +67,13 @@ impl Chests {
         *self.lock() = None;
     }
 
+    /// Whether some chests are still to be gifted.
+    pub fn pending(&self) -> bool {
+        self.lock()
+            .as_ref()
+            .is_some_and(|drawn| drawn.winners.iter().any(|w| !w.given))
+    }
+
     /// The last draw, worded in `text`'s language; `None` before the first one.
     pub fn view(&self, text: &Translator, page: &str) -> Option<ChestRound> {
         let last = self.lock();
@@ -137,6 +144,7 @@ mod tests {
         chests.replace(ChestPool::Subs, vec![winner("ana", 3), winner("beto", 2)]);
         chests.mark_given("ana", true);
         chests.mark_given("nobody", true);
+        assert!(chests.pending(), "beto's are still to be gifted");
         let round = chests.view(&Translator::new(Language::En), "bs97").unwrap();
         assert_eq!((round.total, round.given), (5, 3));
         assert!(round.winners[0].given && !round.winners[1].given);

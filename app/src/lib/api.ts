@@ -304,3 +304,17 @@ export const setStreamlootsPage = (page: string): Promise<string> =>
 
 /** Opens the streamer's Streamloots page in the browser (the only Streamloots address allowed). */
 export const openStreamloots = (url: string): Promise<void> => openUrl(url);
+
+/** Mirrors `updates::NewVersion`. */
+export interface NewVersion {
+  version: string;
+  /** What changed, one change per line. */
+  notes: string;
+}
+
+/** The newer version to offer, or null (also when GitHub can't be reached). */
+export const checkUpdate = (): Promise<NewVersion | null> =>
+  invoke<NewVersion | null>("check_update");
+
+/** Installs it and restarts the app; rejects with a translated message, such as while a giveaway runs. */
+export const installUpdate = (): Promise<void> => invoke<void>("install_update");

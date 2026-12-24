@@ -18,6 +18,7 @@ pub mod rules;
 pub mod settings;
 pub mod storage;
 pub mod tickets;
+pub mod update;
 pub mod winners;
 
 pub use clock::{Clock, SystemClock};
