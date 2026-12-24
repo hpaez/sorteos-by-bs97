@@ -55,7 +55,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "set-me",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYwQUI3QjU2OEM2QjUwMzcKUldRM1VHdU1WbnVyOEVuTlBkcWxQTlJFN1h4aHVyQXVhWTgvU3lrWWhaTVZkdjFjYmxQWW82cHkK",
       "endpoints": [
         "https://github.com/hpaez/sorteos-by-bs97/releases/latest/download/latest.json"
       ],
