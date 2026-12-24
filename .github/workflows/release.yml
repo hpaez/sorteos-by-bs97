@@ -12,9 +12,7 @@ on:
     paths-ignore:
       - "**.md"
       - "server/**"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/changelog.yml"
-      - ".github/scripts/**"
+      - ".github/**"
   workflow_dispatch:
 
 # Installed apps read latest.json from the newest release to update themselves, and only accept
