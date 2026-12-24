@@ -27,6 +27,7 @@ jobs:
     permissions:
       contents: write # commit CHANGELOG.md to the pull request's branch
       actions: write # start CI again for that commit
+      checks: write # report this check on that commit
       pull-requests: read
     env:
       GH_TOKEN: ${{ github.token }}
@@ -77,7 +78,8 @@ jobs:
           git diff --no-index "$RUNNER_TEMP/before.md" "$RUNNER_TEMP/CHANGELOG.md" || true
 
       # The contents API makes a commit GitHub signs, which main's protection asks for. Commits
-      # made with the workflow token start no workflows, so CI is started again by hand.
+      # made with the workflow token start no workflows, so CI is started again by hand, and this
+      # check, which main requires, is reported on the new commit.
       - name: Commit to the branch and start CI
         if: steps.write.outputs.changed == 'true'
         shell: bash
@@ -89,8 +91,11 @@ jobs:
           if [ "$AUTHOR" = "dependabot[bot]" ]; then
             message="$message [dependabot skip]"
           fi
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md" \
+          commit=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md" \
             -f message="$message" \
             -f content="$(base64 -w0 "$RUNNER_TEMP/CHANGELOG.md")" \
-            -f sha="$BLOB" -f branch="$BRANCH" --jq '.commit.sha'
+            -f sha="$BLOB" -f branch="$BRANCH" --jq '.commit.sha')
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" \
+            -f name="Changelog entry" -f head_sha="$commit" \
+            -f status=completed -f conclusion=success --jq '.html_url'
           gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH"
