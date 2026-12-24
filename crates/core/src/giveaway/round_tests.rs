@@ -120,3 +120,31 @@ fn reroll_replaces_a_silent_winner_with_a_fresh_countdown() {
         Err(CommandError::Reroll(RerollError::NoOtherEntrants))
     );
 }
+
+#[test]
+fn a_giveaway_is_in_progress_from_closing_entries_to_the_next_round() {
+    let (mut g, clock) = giveaway(Settings::default());
+    chat(&mut g, &clock, "ana", "hola");
+    assert!(!g.in_progress(), "chatting alone starts nothing");
+    g.close_entries().unwrap();
+    assert!(g.in_progress());
+    g.begin_draw().unwrap();
+    assert!(g.in_progress());
+    g.reveal().unwrap();
+    assert!(g.in_progress(), "winners still have to reply");
+    g.new_round().unwrap();
+    assert!(!g.in_progress());
+}
+
+#[test]
+fn keyword_entries_count_as_a_giveaway_in_progress() {
+    let (mut g, clock) = giveaway(Settings {
+        entry: EntryMode::Keyword,
+        keyword: "!raffle".into(),
+        ..Settings::default()
+    });
+    chat(&mut g, &clock, "ana", "hola");
+    assert!(!g.in_progress());
+    chat(&mut g, &clock, "ana", "!raffle");
+    assert!(g.in_progress());
+}

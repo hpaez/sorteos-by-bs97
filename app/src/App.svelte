@@ -11,6 +11,7 @@
   import Stage from "./components/Stage.svelte";
   import Sidebar, { type Page } from "./components/Sidebar.svelte";
   import StatusBar from "./components/StatusBar.svelte";
+  import UpdateNotice from "./components/UpdateNotice.svelte";
   import {
     appInfo,
     onLanguageChanged,
@@ -65,6 +66,7 @@
       {#each problems as problem (problem)}
         <p class="warning" role="alert">{problem}</p>
       {/each}
+      <UpdateNotice />
       <h2 class="title">{$t(`nav-${page}`)}</h2>
       <!-- Pages stay mounted so the chat connection and the drum keep running. -->
       <div class="giveaway" hidden={page !== "giveaway"}>

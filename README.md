@@ -43,7 +43,7 @@ Reads your chat, picks fair winners and keeps track of everything, from one desk
 
 1. Download the installer from the [latest release](https://github.com/hpaez/sorteos-by-bs97/releases/latest): `…_en-US.msi` (English) or `…_es-ES.msi` (Spanish). Both install the same app.
 2. Run it. Windows 10 and 11 already include WebView2; if a PC lacks it, the installer fetches it.
-3. New versions install over the old one and keep your settings.
+3. When a new version is out, the app says so when it opens and installs it in one click, never during a giveaway. Your settings stay. Versions up to 3.0.2 need one last manual download.
 
 | | |
 | --- | --- |
@@ -172,6 +172,8 @@ Every merge to `main` that changes the app publishes a release on its own: the *
 [Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. Merging the app's one publishes a release; the bot server still has to be deployed by hand.
 
 The version comes from the root `Cargo.toml`. When that version is already released, the next patch number is used (`3.0.1`, `3.0.2`…). To start a new line, raise it there (numeric only, such as `3.1.0`) and add it to the [changelog](CHANGELOG.md). A release can also be started by hand from the **Actions** tab.
+
+Installed apps only accept updates signed with the project's key. `npm run tauri signer generate` creates one: its public half goes in `plugins.updater.pubkey` in `app/src-tauri/tauri.conf.json`, and the private key and its password are the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep a copy of both somewhere safe: without them, installed apps can't update themselves any more. Each release carries a `latest.json` with one installer per language, and the app downloads the one in the language it is using.
 
 ## 🤝 Contributing
 

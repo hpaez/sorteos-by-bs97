@@ -240,3 +240,14 @@ chests-message-preview = Ver el mensaje para el chat
 app-settings-streamloots = Streamloots
 app-settings-streamloots-help = Tu página de Streamloots, donde los ganadores reciben sus cofres. Es el nombre de tu canal salvo que escribas otro. Streamloots aún no tiene inicio de sesión para apps, así que no hay nada que conectar.
 app-settings-streamloots-saved = Página de Streamloots: streamloots.com/{ $page }
+
+## Actualizaciones
+
+update-available = Está disponible la versión { $version }
+update-restart-hint = Al instalarla, la app se cierra y se vuelve a abrir. Tu configuración se conserva; la lectura del chat empieza de nuevo.
+update-install = Actualizar y reiniciar
+update-installing = Descargando…
+update-later = Más tarde
+error-update-giveaway = Hay un sorteo en curso o cofres por regalar. Termina primero, o actualiza la próxima vez que abras la app.
+error-update-download = No se pudo descargar la versión nueva. Revisa tu conexión e inténtalo de nuevo.
+error-update-install = No se pudo instalar la versión nueva. Inténtalo de nuevo o descárgala desde GitHub.

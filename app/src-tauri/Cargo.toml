@@ -24,11 +24,13 @@ sorteo-storage = { path = "../../crates/storage" }
 sorteo-twitch = { path = "../../crates/twitch" }
 tauri = { version = "2.13", features = [] }
 serde.workspace = true
+# generate_context! writes the updater settings with it.
+serde_json.workspace = true
 tauri-plugin-opener = "2.7"
+tauri-plugin-updater = "2.14"
 tokio = { version = "1.54", features = ["sync", "time"] }
 
 [dev-dependencies]
-serde_json.workspace = true
 tempfile = "3"
 tokio = { version = "1.54", features = ["macros", "rt"] }
 wiremock = "0.6"
