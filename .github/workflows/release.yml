@@ -36,7 +36,7 @@ jobs:
       previous: ${{ steps.next.outputs.previous }}
       notes: ${{ steps.next.outputs.notes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: next
@@ -81,7 +81,7 @@ jobs:
       PREVIOUS: ${{ needs.version.outputs.previous }}
       CHANGES: ${{ needs.version.outputs.notes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check the signing key
         shell: bash
         env:
@@ -136,7 +136,7 @@ jobs:
             cat "$RUNNER_TEMP/notes.md"
             echo "EOF_NOTES"
           } >> "$GITHUB_ENV"
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
