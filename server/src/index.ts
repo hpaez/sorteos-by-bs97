@@ -10,6 +10,8 @@ import type { Env, Fetch } from "./env";
 import { handleAnnounce } from "./announce";
 import { error, handleToken } from "./token";
 
+export { AnnouncementLimit } from "./limit";
+
 export async function route(request: Request, env: Env, fetchFn: Fetch): Promise<Response> {
   const { pathname } = new URL(request.url);
   switch (pathname) {

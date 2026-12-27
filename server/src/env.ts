@@ -6,6 +6,8 @@ export interface Env {
   TWITCH_CLIENT_SECRET: string;
   /** Twitch user id of the Sorteos_by_BS97 bot account. */
   BOT_USER_ID: string;
+  /** One `AnnouncementLimit` per channel. */
+  ANNOUNCEMENT_LIMIT: DurableObjectNamespace;
 }
 
 /** `fetch`, injectable so tests never reach Twitch. */
