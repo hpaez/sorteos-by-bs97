@@ -8,7 +8,6 @@ Reads your chat, picks fair winners and keeps track of everything, from one desk
 
 [**Download for Windows**](https://github.com/hpaez/sorteos-by-bs97/releases/latest) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-[![CI](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/ci.yml/badge.svg)](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/ci.yml)
 [![Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml/badge.svg)](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml)
 ![Rust](https://img.shields.io/badge/Rust-1.92%2B-DEA584?logo=rust&logoColor=white)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
@@ -112,7 +111,7 @@ Streamloots has no public API, so the app can't gift the chests itself.
 | **Bot server** | [Cloudflare Worker](https://developers.cloudflare.com/workers/) in TypeScript, holds the Twitch secret |
 | **Tests** | `cargo test`, [Vitest](https://vitest.dev) for the server |
 | **Tooling** | Clippy (pedantic), rustfmt, svelte-check, [mise](https://mise.jdx.dev) |
-| **Delivery** | GitHub Actions: CI on every pull request, a release with the `.msi` installers on every merge to `main` |
+| **Delivery** | Git hooks check every push; GitHub Actions publishes the `.msi` installers every Friday |
 
 ## 🧑‍💻 Development
 
@@ -137,12 +136,14 @@ mise run dev
 
 | Where | Command | Description |
 | --- | --- | --- |
+| root | `cargo setup` | Turn on the checks before each commit and push. Once per clone |
+| root | `sh tools/check.sh all` | Run every check by hand |
 | `app/` | `mise run dev` | Open the app with live reload |
 | `app/` | `mise run build` | Build the window (needed once before the cargo commands) |
 | `app/` | `mise run check` | Type-check the Svelte and TypeScript code |
 | `app/` | `mise run installer` | Build both `.msi` installers into `target/release/bundle/msi/` |
 | root | `cargo test --workspace` | Run every Rust test |
-| root | `cargo clippy --workspace --all-targets -- -D warnings` | Lint, as CI does |
+| root | `cargo clippy --workspace --all-targets -- -D warnings` | Lint |
 | root | `cargo fmt --all` | Format the Rust code |
 | `server/` | `mise run test` · `mise run deploy` | Test or publish the bot server ([guide](server/README.md)) |
 
@@ -150,7 +151,8 @@ mise run dev
 
 ```
 sorteos-by-bs97/
-├── .github/workflows/   # CI on every pull request, a release on every merge to main
+├── .githooks/           # What runs before each commit and push
+├── .github/workflows/   # The weekly release
 ├── app/
 │   ├── src/             # The window: Svelte components, typed command calls, theme and i18n
 │   └── src-tauri/       # Tauri app crate: wires the adapters and exposes the commands
@@ -161,23 +163,24 @@ sorteos-by-bs97/
 │   └── twitch/          # Chat, sign-in, Helix and the bot server client
 ├── locales/             # app.ftl in en/ and es/, shared by the window and the bot
 ├── server/              # Cloudflare Worker that keeps the Twitch client secret
+├── tools/               # The checks of the hooks and `cargo setup`
 ├── ARCHITECTURE.md      # Layers, ports and coding rules
 └── CHANGELOG.md
 ```
 
 ### Releasing
 
-Every merge to `main` that changes the app publishes a release on its own: the **Release** workflow builds both installers and attaches them to a new GitHub release, so [the latest release](https://github.com/hpaez/sorteos-by-bs97/releases/latest) always has the newest version. Changes that only touch docs, the bot server or `.github/` don't release.
+The **Release** workflow runs every Friday at noon in Chile. If the app changed since the last release, it tests it, builds both installers, publishes them and writes the same news in the [changelog](CHANGELOG.md). Changes that only touch docs, the bot server or the tools don't release. It can also be started by hand from the **Actions** tab, to publish or only to rehearse. See [Lanes and the release train](CONTRIBUTING.md#lanes-and-the-release-train).
 
-[Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. Merging the app's one publishes a release; the bot server still has to be deployed by hand.
+[Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. The app's one leaves in the next release; the bot server still has to be deployed by hand.
 
-The version comes from the root `Cargo.toml`. When that version is already released, the next patch number is used (`3.0.1`, `3.0.2`…). To start a new line, raise it there (numeric only, such as `3.1.0`) and add it to the [changelog](CHANGELOG.md). A release can also be started by hand from the **Actions** tab.
+The version comes from the root `Cargo.toml`. When that version is already released, the next patch number is used (`3.0.1`, `3.0.2`…). To start a new line, raise it there (numeric only, such as `3.1.0`).
 
 Installed apps only accept updates signed with the project's key. `npm run tauri signer generate` creates one: its public half goes in `plugins.updater.pubkey` in `app/src-tauri/tauri.conf.json`, and the private key and its password are the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep a copy of both somewhere safe: without them, installed apps can't update themselves any more. Each release carries a `latest.json` with one installer per language, and the app downloads the one in the language it is using.
 
 ## 🤝 Contributing
 
-Bug reports, translations and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks every pull request must pass and the project rules. In short: development in English, every visible text in both languages, at most 500 lines per pull request, and green CI.
+Bug reports, translations and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks every pull request must pass and the project rules. In short: development in English, every visible text in both languages, at most 500 lines per pull request, and `cargo setup` before the first commit.
 
 ## 🔒 Security
 

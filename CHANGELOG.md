@@ -2,14 +2,9 @@
 
 Every version of Sorteos by BS97 with the pull requests that went into it, newest first.
 
-Each pull request into `main` adds its own line here: the [Changelog workflow](.github/workflows/changelog.yml)
-writes it under the version that merging it will publish (the next patch, such as 3.0.2, or the
-version in `Cargo.toml` when that one starts a new line). Pull requests that don't publish a new
-installer (docs, the bot server, CI) wait under **Unreleased** and join the next version.
-
-## Unreleased
-
-- Dependencies: Bump typescript from 5.9.3 to 6.0.3 in /server ([#63](https://github.com/hpaez/sorteos-by-bs97/pull/63))
+The [release workflow](.github/workflows/release.yml) writes each version when it publishes it, with the
+same lines as the release. What doesn't change the app (docs, dependencies, the bot server, tools) is
+left out.
 
 ## [3.0.4](https://github.com/hpaez/sorteos-by-bs97/releases/tag/v3.0.4)
 

@@ -14,6 +14,10 @@ run = "npm run check"
 description = "Run the tests with a fake Twitch"
 run = "npm test"
 
+[tasks.audit]
+description = "Look for known vulnerabilities in the dependencies"
+run = "npm audit --audit-level=high"
+
 [tasks.dev]
 description = "Run the Worker locally"
 run = "npm run dev"

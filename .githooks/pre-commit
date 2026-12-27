@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks that take a second. Turn the hooks on with: cargo setup
+exec sh tools/check.sh commit
