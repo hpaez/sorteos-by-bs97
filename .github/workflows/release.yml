@@ -1,8 +1,9 @@
 name: Release
 
 # The only workflow, started by hand from the Actions tab. What changed in main since the last
-# release leaves in a new one; without changes in the app, it stops there. The Git hooks check each push (tools/check.sh). Pull
-# requests made on GitHub, such as Dependabot's, don't go through them: their first test is here.
+# release leaves in a new one; without changes in the app, it stops there. The Git hooks check each
+# push (tools/check.sh). Pull requests made on GitHub, such as Dependabot's, don't go through them:
+# their first test is here.
 #
 # Without "publish", it is only a rehearsal, on any branch.
 #
