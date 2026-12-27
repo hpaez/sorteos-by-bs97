@@ -170,7 +170,7 @@ sorteos-by-bs97/
 
 ### Releasing
 
-The **Release** workflow is started by hand from the [**Actions** tab](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml), to publish or only to rehearse. If the app changed since the last release, it tests it, builds both installers, publishes them and writes the same news in the [changelog](CHANGELOG.md). Changes that only touch docs, the bot server or the tools don't release. See [Lanes and releases](CONTRIBUTING.md#lanes-and-releases).
+The **Release** workflow is started by hand from the [**Actions** tab](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml), to publish or only to rehearse. If the app changed since the last release, it tests it, builds both installers, publishes them and writes the same news in the [changelog](CHANGELOG.md). Changes that only touch docs, the bot server or the tools don't release. See [Releases](CONTRIBUTING.md#releases).
 
 [Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. The app's one leaves in the next release; the bot server still has to be deployed by hand.
 

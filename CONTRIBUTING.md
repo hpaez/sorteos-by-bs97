@@ -34,9 +34,8 @@ cargo setup
 It turns on the Git hooks and installs what they need. They check the format on each commit, and lint,
 test and audit what changed on each push. On Windows they run in the shell that comes with Git.
 
-1. Create a branch from the [lane](#lanes-and-releases) of its theme with a short English
-   name, such as `fix/keyword-case` or `feature/viewer-list`. From outside, fork the repository and
-   start from `main`.
+1. Create a branch from `main` with a short English name, such as `fix/keyword-case` or
+   `feature/viewer-list`. From outside, fork the repository first.
 2. Keep the change focused. A pull request adds or changes **at most 500 lines** of code and tests
    (lock files don't count) and builds on its own. Split bigger work into several pull requests,
    each on top of the previous one.
@@ -44,45 +43,34 @@ test and audit what changed on each push. On Windows they run in the shell that 
    be tested with the fake clock and random source.
 4. Let the hooks pass. GitHub checks nothing until the release, so `git push --no-verify` leaves a
    mistake for that day. To check everything by hand: `sh tools/check.sh all`.
-5. Say what changes and why, how you tested it, and add a screenshot for anything visible in the
+5. Open the pull request against `main`. Say what changes and why, how you tested it, and add a screenshot for anything visible in the
    window.
 
-Pull requests are merged into the lane with *squash*, so the title becomes a commit and a line in the
+Pull requests are merged with *squash*, so the title becomes a commit and a line in the
 [changelog](CHANGELOG.md), which streamers read, also inside the app. Write it in plain words and in
 the imperative, starting with the area: `Chat: reconnect after Twitch restarts`. The areas `CI`,
 `Dependencies`, `Docs`, `Release`, `Server`, `Tests` and `Tools` are for what doesn't change the app,
 and stay out of it. Nobody edits the changelog by hand: the release writes it.
 
-## Lanes and releases
+## Releases
 
 ```
-feature/… ──squash──► lane/<theme> ──rebase──► main ──by hand──► release
-           (hooks)                                  (tests, installers and changelog)
+feature/… ──squash──► main ──by hand──► release
+           (hooks)             (tests, installers and changelog)
 ```
 
-- A **lane** is a branch that gathers the pull requests of one theme, such as `lane/chests`. One is
-  enough most of the time; open a second one only for work that must not wait for the first.
-- When the lane is complete, open its pull request to `main`. Merge it with **rebase**, not squash, so
-  each change keeps its own line in the changelog.
-- **Delete the lane after merging it** and start the next one from `main`. The merge writes new
-  commits, so a lane that lives on would conflict with its own past.
+- `main` is the only long-lived branch. Everything reaches it through a pull request, and nothing runs
+  in GitHub Actions for pull requests or merges.
 - A **release** goes out when the maintainer starts the
   [Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml) workflow on `main`,
-  with everything merged since the last one. An urgent fix goes in a pull request straight to `main`.
-- That workflow is the only one, and nothing runs on pull requests or merges. After a risky change,
-  rehearse it: start it on the lane with *Publish* unchecked. Only `main` signs its installers.
-- Dependabot's pull requests go straight to `main` and are first tested by the release. Rehearse on
-  their branch before merging one that worries you.
+  with everything merged since the last one. Without changes in the app, it stops there.
+- After a risky change, rehearse it: start the workflow on its branch with *Publish it* unchecked. Only
+  `main` signs its installers.
+- Dependabot's pull requests don't go through the hooks and are first tested by the release. Rehearse
+  on their branch before merging one that worries you.
 - The release doesn't touch the bot server: `mise run deploy` in `server/` checks and publishes it.
-- Unfinished work stays in its lane. If part of it must reach `main` earlier, it goes in **switched
-  off**: behind a constant that is `false`, with tests for both positions, removed once it is finished.
-
-```sh
-git switch -c lane/chests origin/main && git push -u origin lane/chests
-gh pr create --base lane/chests                 # each change
-gh pr create --base main --head lane/chests     # the lane is complete
-gh pr merge lane/chests --rebase --delete-branch
-```
+- `main` can be released at any time. Unfinished work that is merged goes in **switched off**: behind a
+  constant that is `false`, with tests for both positions, removed once it is finished.
 
 ## Project rules
 
