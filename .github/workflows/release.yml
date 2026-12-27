@@ -177,8 +177,8 @@ jobs:
           gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" \
             installers/*.msi installers/*.msi.sig installers/latest.json --latest \
             --target "$GITHUB_SHA" --title "Sorteos by BS97 v$VERSION" --notes-file notes.md
-      # Through a pull request, because main takes nothing else. It starts no workflow. If GitHub
-      # refuses to merge it, the release is already out: merge the pull request by hand.
+      # Through a pull request, because main takes nothing else. It starts no workflow. While
+      # main asks for an approval, it stays open for the maintainer: the release is already out.
       - name: Changelog
         run: |
           branch="release/changelog-$VERSION"
@@ -193,4 +193,5 @@ jobs:
           git push --force origin "$branch"
           gh pr create --base main --head "$branch" --title "$title" \
             --body "Written by the release workflow." || gh pr view "$branch"
-          gh pr merge "$branch" --squash --delete-branch
+          gh pr merge "$branch" --squash --delete-branch ||
+            echo "::warning::Approve and merge the pull request of the changelog: $title"
