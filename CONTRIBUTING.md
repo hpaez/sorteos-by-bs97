@@ -25,34 +25,52 @@ Only touch `server/` if your change needs it; see [server/README.md](server/READ
 
 ## Making a change
 
-1. Fork the repository and create a branch from `main` with a short English name, such as
-   `fix/keyword-case` or `feature/viewer-list`.
+Run this once per clone, from the root of the repository:
+
+```sh
+cargo setup
+```
+
+It turns on the Git hooks and installs what they need. They check the format on each commit, and lint,
+test and audit what changed on each push. On Windows they run in the shell that comes with Git.
+
+1. Create a branch from `main` with a short English name, such as `fix/keyword-case` or
+   `feature/viewer-list`. From outside, fork the repository first.
 2. Keep the change focused. A pull request adds or changes **at most 500 lines** of code and tests
    (lock files don't count) and builds on its own. Split bigger work into several pull requests,
    each on top of the previous one.
 3. Write tests next to the code you change. The engine in `crates/core` has no I/O, so its rules can
    be tested with the fake clock and random source.
-4. Run the same checks as CI before you push:
-
-   ```sh
-   cargo fmt --all --check
-   cargo clippy --workspace --all-targets -- -D warnings
-   cargo test --workspace
-   cd app && mise run check       # svelte-check, no warnings allowed
-   cd ../server && mise run check && mise run test   # only if you changed server/
-   ```
-
+4. Let the hooks pass. GitHub checks nothing until the release, so `git push --no-verify` leaves a
+   mistake for that day. To check everything by hand: `sh tools/check.sh all`.
 5. Open the pull request against `main`. Say what changes and why, how you tested it, and add a
-   screenshot for anything visible in the window. CI must be green before review.
+   screenshot for anything visible in the window.
 
-The maintainer merges with *squash*, so the pull request title becomes the commit on `main`. Write it
-in the imperative, starting with the area: `Chat: reconnect after Twitch restarts`.
+Pull requests are merged with *squash*, so the title becomes a commit and a line in the
+[changelog](CHANGELOG.md), which streamers read, also inside the app. Write it in plain words and in
+the imperative, starting with the area: `Chat: reconnect after Twitch restarts`. The areas `CI`,
+`Dependencies`, `Docs`, `Release`, `Server`, `Tests` and `Tools` are for what doesn't change the app,
+and stay out of it. Nobody edits the changelog by hand: the release writes it.
 
-You don't edit [CHANGELOG.md](CHANGELOG.md) for your line: the Changelog workflow commits it to your
-branch, under the version that merging will publish, and moves it if the title or the version
-changes. Pull before you push again. If CHANGELOG.md conflicts when you bring your branch up to
-date, keep `main`'s file and push; the workflow adds your line back. To change the wording of a
-release, edit its section by hand.
+## Releases
+
+```
+feature/… ──squash──► main ──by hand──► release
+           (hooks)             (tests, installers and changelog)
+```
+
+- `main` is the only long-lived branch. Everything reaches it through a pull request, and nothing runs
+  in GitHub Actions for pull requests or merges.
+- A **release** goes out when the maintainer starts the
+  [Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml) workflow on `main`,
+  with everything merged since the last one. Without changes in the app, it stops there.
+- After a risky change, rehearse it: start the workflow on its branch with *Publish it* unchecked. Only
+  `main` signs its installers.
+- Dependabot's pull requests don't go through the hooks and are first tested by the release. Rehearse
+  on their branch before merging one that worries you.
+- The release doesn't touch the bot server: `mise run deploy` in `server/` checks and publishes it.
+- `main` can be released at any time. Unfinished work that is merged goes in **switched off**: behind a
+  constant that is `false`, with tests for both positions, removed once it is finished.
 
 ## Project rules
 

@@ -10,6 +10,10 @@ run = "npm ci"
 description = "Type check the Svelte and TypeScript code"
 run = "npm run check"
 
+[tasks.audit]
+description = "Look for known vulnerabilities in the dependencies"
+run = "npm audit --audit-level=high"
+
 [tasks.dev]
 description = "Open the app with live reload"
 run = "npm run tauri dev"

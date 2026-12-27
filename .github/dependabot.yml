@@ -1,8 +1,8 @@
 version: 2
 
 # The app's Rust crates and npm packages share one pull request: `tauri build` refuses to run when
-# a Tauri crate and its npm package are on different minor versions, and each merge publishes a
-# release. Majors are left out so that one breaking update doesn't hold back the rest.
+# a Tauri crate and its npm package are on different minor versions. They go straight to main, where
+# security updates always go, and are first tested in the release. Majors are left out so that one breaking update doesn't hold back the rest.
 multi-ecosystem-groups:
   app:
     schedule:

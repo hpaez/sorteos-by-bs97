@@ -1,0 +1,9 @@
+#!/bin/sh
+# Lints and tests, before anything reaches GitHub. See tools/check.sh.
+nothing=0000000000000000000000000000000000000000
+while read -r _ commit _ _; do
+    if [ "$commit" != "$nothing" ]; then pushing=yes; fi
+done
+# Deleting a branch needs no checks.
+if [ -z "$pushing" ]; then exit 0; fi
+exec sh tools/check.sh push

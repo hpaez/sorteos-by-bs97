@@ -1,89 +1,95 @@
 name: Release
 
-# Every merge to main that changes the app publishes a release with the Windows installers, so
-# the latest version is always one download away. The version is the workspace's in Cargo.toml;
-# when that one is already released, the next patch number is used (3.0.0, 3.0.1, 3.0.2…).
-# Raise the major or minor number in Cargo.toml to start a new line (3.1.0).
-# The Changelog workflow writes that same version in CHANGELOG.md before the merge; when
-# CHANGELOG.md names a version that has no tag yet, that one is used, so both always agree.
-on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "server/**"
-      - ".github/**"
-  workflow_dispatch:
-
-# Installed apps read latest.json from the newest release to update themselves, and only accept
-# installers signed with the key whose public half is in tauri.conf.json. The private key and its
-# password are the TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD secrets.
+# The only workflow, started by hand from the Actions tab. What changed in main since the last
+# release leaves in a new one; without changes in the app, it stops there. The Git hooks check each
+# push (tools/check.sh). Pull requests made on GitHub, such as Dependabot's, don't go through them:
+# their first test is here.
 #
-# One release at a time, in merge order.
+# Without "publish", it is only a rehearsal, on any branch.
+#
+# The version is the one in Cargo.toml; once that one is out, the next patch number is used (3.0.0,
+# 3.0.1, 3.0.2…). Raise it in Cargo.toml to start a new line (3.1.0).
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it (only from main)
+        type: boolean
+        default: true
+
+# One at a time, never cut short.
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  version:
-    name: Next version
+  prepare:
+    name: What is new
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.next.outputs.version }}
-      previous: ${{ steps.next.outputs.previous }}
-      notes: ${{ steps.next.outputs.notes }}
+      last: ${{ steps.changes.outputs.last }}
+      app: ${{ steps.changes.outputs.app }}
+      version: ${{ steps.changes.outputs.version }}
+      news: ${{ steps.changes.outputs.news }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: next
-        shell: bash
+      - name: Test the release scripts
+        run: python3 -m unittest discover -s .github/scripts
+      - id: changes
+        name: Compare with the last release
+        env:
+          REHEARSAL: ${{ !inputs.publish }}
         run: |
-          base=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"/\1/p' Cargo.toml | head -1)
-          if [ -z "$base" ]; then
-            echo "::error::The workspace version in Cargo.toml must be numeric, such as 3.1.0"
+          last=$(git describe --tags --abbrev=0 --match 'v*')
+          app=false
+          # What doesn't reach the installers. The bot server is deployed by hand.
+          if [ "$REHEARSAL" = true ] || ! git diff --quiet "$last" HEAD -- . \
+            ':!*.md' ':!server' ':!tools' ':!.cargo' ':!.github' ':!.githooks'; then
+            app=true
+          fi
+
+          version=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"/\1/p' Cargo.toml | head -1)
+          if [ -z "$version" ]; then
+            echo "::error::The version in Cargo.toml must be three numbers, such as 3.1.0"
             exit 1
           fi
-          line=${base%.*}
+          line=${version%.*}
           latest=$(git tag --list "v$line.*" | sed 's/^v//' | sort -V | tail -1)
-          newest=$(printf '%s\n%s\n' "$latest" "$base" | sort -V | tail -1)
-          if git rev-parse -q --verify "refs/tags/v$base" >/dev/null || [ "$newest" != "$base" ]; then
+          if [ -n "$latest" ] && [ "${latest##*.}" -ge "${version##*.}" ]; then
             version="$line.$(( ${latest##*.} + 1 ))"
-          else
-            version=$base
           fi
-          logged=$(python3 .github/scripts/changelog.py pending --tags "$(git tag --list 'v*' | tr '\n' ' ')")
-          if [ -n "$logged" ] && [ "$logged" != "$version" ]; then
-            echo "::notice::CHANGELOG.md names $logged (the tags alone would give $version)"
-            version=$logged
-          fi
-          previous=$(git tag --list 'v*' | sort -V | tail -1)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "previous=$previous" >> "$GITHUB_OUTPUT"
-          {
-            echo "notes<<EOF_NOTES"
-            python3 .github/scripts/changelog.py notes --version "$version"
-            echo "EOF_NOTES"
-          } >> "$GITHUB_OUTPUT"
-          echo "Releasing $version (previous tag: ${previous:-none})"
 
-  installer:
-    name: Windows installers
-    needs: version
+          news=$(python3 .github/scripts/changelog.py "$last" HEAD "$version")
+          {
+            printf '%s\n' "last=$last" "app=$app" "version=$version"
+            printf 'news<<END_OF_NEWS\n%s\nEND_OF_NEWS\n' "$news"
+          } >> "$GITHUB_OUTPUT"
+          printf 'Since %s: app=%s. Next version: %s\n\n%s\n' "$last" "$app" "$version" "$news" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+  windows:
+    name: Tests and installers on Windows
+    needs: prepare
+    if: needs.prepare.outputs.app == 'true'
     runs-on: windows-latest
-    permissions:
-      contents: write
+    defaults:
+      run:
+        shell: bash
     env:
-      VERSION: ${{ needs.version.outputs.version }}
-      PREVIOUS: ${{ needs.version.outputs.previous }}
-      CHANGES: ${{ needs.version.outputs.notes }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      NEWS: ${{ needs.prepare.outputs.news }}
+      INSTALLERS: target/release/bundle/msi
     steps:
       - uses: actions/checkout@v7
-      - name: Check the signing key
-        shell: bash
+      # Installed apps only accept installers signed with the key whose public half is in
+      # tauri.conf.json. Only main gets the key: a rehearsal of another branch isn't signed.
+      - name: Turn on signing
+        if: github.ref == 'refs/heads/main'
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
@@ -91,73 +97,100 @@ jobs:
             echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret (README, Releasing) and run this again"
             exit 1
           fi
-          if jq -e '.plugins.updater.pubkey == "set-me"' app/src-tauri/tauri.conf.json > /dev/null; then
-            echo "::error::Put the public key in app/src-tauri/tauri.conf.json (README, Releasing)"
-            exit 1
-          fi
-      - name: Stamp the version
-        shell: bash
-        run: sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
-      # Only here, so building an installer on a developer's computer needs no key.
-      - name: Sign the installers for updates
-        shell: bash
-        run: |
           config=app/src-tauri/tauri.conf.json
           jq '.bundle.createUpdaterArtifacts = true' "$config" > "$RUNNER_TEMP/config.json"
           cp "$RUNNER_TEMP/config.json" "$config"
+      - name: Set the version
+        run: sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" Cargo.toml
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
       - uses: jdx/mise-action@v5
         with:
           working_directory: app
-      - name: Window dependencies
+      - name: Window
         working-directory: app
-        run: mise run install
-      - name: Release notes
-        shell: bash
+        run: |
+          mise run install
+          mise run check
+          mise run build
+      # Only a warning: a problem published today must not stop an urgent fix.
+      - name: Known vulnerabilities
+        run: |
+          cargo audit || echo "::warning::cargo audit found something"
+          (cd app && mise run audit) || echo "::warning::npm audit found something"
+      - name: Tests
+        run: cargo test --workspace
+      - name: Installers
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        run: mise run installer
+      # Installed apps read latest.json from the newest release to update themselves.
+      - name: Update manifest
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python .github/scripts/update_manifest.py --version "$VERSION" --notes "$NEWS" \
+            --repo "$GITHUB_REPOSITORY" --config app/src-tauri/tauri.conf.json \
+            --installers "$INSTALLERS" --output "$INSTALLERS/latest.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers
+          path: ${{ env.INSTALLERS }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # Apart from the rest, so that a failure here is retried without building again.
+  publish:
+    name: Publish
+    needs: [prepare, windows]
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag, the release and the branch of the changelog
+      pull-requests: write # bring the changelog into main
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LAST: ${{ needs.prepare.outputs.last }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      NEWS: ${{ needs.prepare.outputs.news }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: installers
+          path: installers
+      # It stays a draft until every file is in it, so apps never find half a release.
+      - name: Release
         run: |
           {
             echo "Download the installer in your language: **en-US** (English) or **es-ES** (Spanish)."
             echo "It installs over any earlier version and keeps your settings."
-            echo
-            if [ -n "$CHANGES" ]; then
-              echo "## What's new"
-              echo
-              echo "$CHANGES"
-              echo
-            fi
-            if [ -n "$PREVIOUS" ]; then
-              echo "Changes: https://github.com/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...v${VERSION}"
-            fi
-            echo "See also [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)."
-          } > "$RUNNER_TEMP/notes.md"
-          {
-            echo "NOTES<<EOF_NOTES"
-            cat "$RUNNER_TEMP/notes.md"
-            echo "EOF_NOTES"
-          } >> "$GITHUB_ENV"
-      - uses: tauri-apps/tauri-action@v1
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: app
-          tagName: v${{ env.VERSION }}
-          releaseName: Sorteos by BS97 v${{ env.VERSION }}
-          releaseBody: ${{ env.NOTES }}
-          releaseCommitish: ${{ github.sha }}
-          # Published below, once latest.json is in it: until then apps keep reading the last one.
-          releaseDraft: true
-          prerelease: false
-          uploadUpdaterJson: false
-      - name: Publish with the update manifest
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            printf '\n## What'"'"'s new\n\n%s\n\n' "$NEWS"
+            echo "Changes: https://github.com/$GITHUB_REPOSITORY/compare/$LAST...v$VERSION"
+          } > notes.md
+          gh release view "v$VERSION" > /dev/null 2>&1 || gh release create "v$VERSION" \
+            installers/*.msi installers/*.msi.sig installers/latest.json --latest \
+            --target "$GITHUB_SHA" --title "Sorteos by BS97 v$VERSION" --notes-file notes.md
+      # Through a pull request, because main takes nothing else. It starts no workflow. If GitHub
+      # refuses to merge it, the release is already out: merge the pull request by hand.
+      - name: Changelog
         run: |
-          python .github/scripts/update_manifest.py --version "$VERSION" --notes "$CHANGES" \
-            --repo "$GITHUB_REPOSITORY" --config app/src-tauri/tauri.conf.json \
-            --installers target/release/bundle/msi --output latest.json
-          gh release upload "v$VERSION" latest.json --clobber
-          gh release edit "v$VERSION" --draft=false --latest
+          branch="release/changelog-$VERSION"
+          title="Release: changelog of $VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git switch -c "$branch" origin/main
+          python3 .github/scripts/changelog.py "$LAST" "$GITHUB_SHA" "$VERSION" --write
+          if git diff --quiet; then exit 0; fi
+          git commit -m "$title" CHANGELOG.md
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body "Written by the release workflow." || gh pr view "$branch"
+          gh pr merge "$branch" --squash --delete-branch
