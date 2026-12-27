@@ -64,6 +64,7 @@ feature/… ──squash──► main ──by hand──► release
 - A **release** goes out when the maintainer starts the
   [Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml) workflow on `main`,
   with everything merged since the last one. Without changes in the app, it stops there.
+- Each release opens a pull request with its changelog, which the maintainer approves and merges.
 - After a risky change, rehearse it: start the workflow on its branch with *Publish it* unchecked. Only
   `main` signs its installers.
 - Dependabot's pull requests don't go through the hooks and are first tested by the release. Rehearse
