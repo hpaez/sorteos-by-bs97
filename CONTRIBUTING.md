@@ -34,7 +34,7 @@ cargo setup
 It turns on the Git hooks and installs what they need. They check the format on each commit, and lint,
 test and audit what changed on each push. On Windows they run in the shell that comes with Git.
 
-1. Create a branch from the [lane](#lanes-and-the-release-train) of its theme with a short English
+1. Create a branch from the [lane](#lanes-and-releases) of its theme with a short English
    name, such as `fix/keyword-case` or `feature/viewer-list`. From outside, fork the repository and
    start from `main`.
 2. Keep the change focused. A pull request adds or changes **at most 500 lines** of code and tests
@@ -53,10 +53,10 @@ the imperative, starting with the area: `Chat: reconnect after Twitch restarts`.
 `Dependencies`, `Docs`, `Release`, `Server`, `Tests` and `Tools` are for what doesn't change the app,
 and stay out of it. Nobody edits the changelog by hand: the release writes it.
 
-## Lanes and the release train
+## Lanes and releases
 
 ```
-feature/… ──squash──► lane/<theme> ──rebase──► main ──Fridays──► release
+feature/… ──squash──► lane/<theme> ──rebase──► main ──by hand──► release
            (hooks)                                  (tests, installers and changelog)
 ```
 
@@ -66,14 +66,14 @@ feature/… ──squash──► lane/<theme> ──rebase──► main ──
   each change keeps its own line in the changelog.
 - **Delete the lane after merging it** and start the next one from `main`. The merge writes new
   commits, so a lane that lives on would conflict with its own past.
-- The **train** leaves every Friday at noon in Chile with what is in `main`. What isn't there waits for
-  the next one. For an urgent fix, open a pull request straight to `main` and start the
-  [Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml) workflow by hand.
+- A **release** goes out when the maintainer starts the
+  [Release](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml) workflow on `main`,
+  with everything merged since the last one. An urgent fix goes in a pull request straight to `main`.
 - That workflow is the only one, and nothing runs on pull requests or merges. After a risky change,
   rehearse it: start it on the lane with *Publish* unchecked. Only `main` signs its installers.
-- Dependabot's pull requests go straight to `main` and are first tested by the train. Rehearse on
+- Dependabot's pull requests go straight to `main` and are first tested by the release. Rehearse on
   their branch before merging one that worries you.
-- The train doesn't touch the bot server: `mise run deploy` in `server/` checks and publishes it.
+- The release doesn't touch the bot server: `mise run deploy` in `server/` checks and publishes it.
 - Unfinished work stays in its lane. If part of it must reach `main` earlier, it goes in **switched
   off**: behind a constant that is `false`, with tests for both positions, removed once it is finished.
 

@@ -1,18 +1,14 @@
 name: Release
 
-# The only workflow. Every Friday, what changed in main since the last release leaves in a new one;
-# without changes in the app, it stops there. The Git hooks check each push (tools/check.sh). Pull
+# The only workflow, started by hand from the Actions tab. What changed in main since the last
+# release leaves in a new one; without changes in the app, it stops there. The Git hooks check each push (tools/check.sh). Pull
 # requests made on GitHub, such as Dependabot's, don't go through them: their first test is here.
 #
-# "Run workflow" sends an extra release or, without "publish", rehearses it on any branch.
+# Without "publish", it is only a rehearsal, on any branch.
 #
 # The version is the one in Cargo.toml; once that one is out, the next patch number is used (3.0.0,
 # 3.0.1, 3.0.2…). Raise it in Cargo.toml to start a new line (3.1.0).
 on:
-  schedule:
-    # Not on the hour, when GitHub delays more runs.
-    - cron: "7 12 * * 5"
-      timezone: America/Santiago
   workflow_dispatch:
     inputs:
       publish:
@@ -46,7 +42,7 @@ jobs:
       - id: changes
         name: Compare with the last release
         env:
-          REHEARSAL: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+          REHEARSAL: ${{ !inputs.publish }}
         run: |
           last=$(git describe --tags --abbrev=0 --match 'v*')
           app=false
@@ -150,7 +146,7 @@ jobs:
   publish:
     name: Publish
     needs: [prepare, windows]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish)
+    if: github.ref == 'refs/heads/main' && inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the tag, the release and the branch of the changelog

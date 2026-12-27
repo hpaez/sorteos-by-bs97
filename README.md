@@ -111,7 +111,7 @@ Streamloots has no public API, so the app can't gift the chests itself.
 | **Bot server** | [Cloudflare Worker](https://developers.cloudflare.com/workers/) in TypeScript, holds the Twitch secret |
 | **Tests** | `cargo test`, [Vitest](https://vitest.dev) for the server |
 | **Tooling** | Clippy (pedantic), rustfmt, svelte-check, [mise](https://mise.jdx.dev) |
-| **Delivery** | Git hooks check every push; GitHub Actions publishes the `.msi` installers every Friday |
+| **Delivery** | Git hooks check every push; GitHub Actions publishes the `.msi` installers on demand |
 
 ## 🧑‍💻 Development
 
@@ -152,7 +152,7 @@ mise run dev
 ```
 sorteos-by-bs97/
 ├── .githooks/           # What runs before each commit and push
-├── .github/workflows/   # The weekly release
+├── .github/workflows/   # The release, started by hand
 ├── app/
 │   ├── src/             # The window: Svelte components, typed command calls, theme and i18n
 │   └── src-tauri/       # Tauri app crate: wires the adapters and exposes the commands
@@ -170,7 +170,7 @@ sorteos-by-bs97/
 
 ### Releasing
 
-The **Release** workflow runs every Friday at noon in Chile. If the app changed since the last release, it tests it, builds both installers, publishes them and writes the same news in the [changelog](CHANGELOG.md). Changes that only touch docs, the bot server or the tools don't release. It can also be started by hand from the **Actions** tab, to publish or only to rehearse. See [Lanes and the release train](CONTRIBUTING.md#lanes-and-the-release-train).
+The **Release** workflow is started by hand from the [**Actions** tab](https://github.com/hpaez/sorteos-by-bs97/actions/workflows/release.yml), to publish or only to rehearse. If the app changed since the last release, it tests it, builds both installers, publishes them and writes the same news in the [changelog](CHANGELOG.md). Changes that only touch docs, the bot server or the tools don't release. See [Lanes and releases](CONTRIBUTING.md#lanes-and-releases).
 
 [Dependabot](.github/dependabot.yml) opens the dependency updates: one pull request a week for the app and one for the bot server, and one a month for the workflows' actions. The app's one leaves in the next release; the bot server still has to be deployed by hand.
 
