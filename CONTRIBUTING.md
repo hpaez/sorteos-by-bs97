@@ -43,8 +43,8 @@ test and audit what changed on each push. On Windows they run in the shell that 
    be tested with the fake clock and random source.
 4. Let the hooks pass. GitHub checks nothing until the release, so `git push --no-verify` leaves a
    mistake for that day. To check everything by hand: `sh tools/check.sh all`.
-5. Open the pull request against `main`. Say what changes and why, how you tested it, and add a screenshot for anything visible in the
-   window.
+5. Open the pull request against `main`. Say what changes and why, how you tested it, and add a
+   screenshot for anything visible in the window.
 
 Pull requests are merged with *squash*, so the title becomes a commit and a line in the
 [changelog](CHANGELOG.md), which streamers read, also inside the app. Write it in plain words and in
