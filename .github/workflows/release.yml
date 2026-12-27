@@ -31,7 +31,6 @@ permissions:
 jobs:
   prepare:
     name: What is new
-    if: false # TEMPORARY
     runs-on: ubuntu-latest
     outputs:
       last: ${{ steps.changes.outputs.last }}
@@ -198,59 +197,3 @@ jobs:
           gh pr create --base main --head "$branch" --title "$title" \
             --body "Written by the release workflow." || gh pr view "$branch"
           gh pr merge "$branch" --squash --delete-branch
-
-  hooks-on-windows:
-    name: TEMPORARY hooks on Windows
-    runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
-      - uses: jdx/mise-action@v5
-        with:
-          working_directory: app
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-audit
-      - name: Set up
-        run: |
-          mise trust -q server/mise.toml
-          (cd server && mise install)
-          time cargo setup
-          git config user.name test && git config user.email test@example.com
-          git init -q --bare "$RUNNER_TEMP/remote.git"
-          git remote add local "$RUNNER_TEMP/remote.git"
-          git switch -c try
-      - name: A badly formatted commit is refused
-        run: |
-          echo 'fn  bad( ) {}' >> crates/core/src/clock.rs
-          git add -A
-          if git commit -m bad; then echo "::error::accepted"; exit 1; fi
-          git reset -q --hard
-      - name: A push runs everything
-        run: |
-          echo '// touched' >> crates/core/src/clock.rs
-          echo '// touched' >> app/src/main.ts
-          echo '// touched' >> server/src/env.ts
-          sed -i '3i # touched' Cargo.lock
-          sed -i 's/"lockfileVersion": 3/"lockfileVersion":  3/' app/package-lock.json
-          git diff --stat
-          git add -A && git commit -q -m good
-          time git push local try
-          time git push local try:again
-      - name: A failing test stops the push
-        shell: pwsh
-        run: |
-          Add-Content crates/core/src/clock.rs "#[test]`nfn fails() {`n    assert_eq!(1, 2);`n}"
-          git commit -qam broken
-          if ($LASTEXITCODE -ne 0) { throw "commit refused" }
-          git push local try
-          if ($LASTEXITCODE -eq 0) { throw "accepted" }
-          exit 0
