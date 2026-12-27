@@ -7,7 +7,9 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::clock::Clock;
-use crate::models::{ChatMessage, ChatUser, DrawResult, HistoryEntry, ManualUser, Millis};
+use crate::models::{
+    ChatMessage, ChatUser, DrawResult, HistoryEntry, HistoryItem, ManualUser, Millis,
+};
 use crate::modes::{DrawError, Entrant, Outcome};
 use crate::random::RandomSource;
 use crate::reroll::RerollError;
@@ -110,8 +112,7 @@ impl Giveaway {
             .history
             .iter()
             .flat_map(|e| &e.items)
-            .map(|i| i.display.to_lowercase())
-            .filter(|l| rules::is_valid_login(l))
+            .filter_map(HistoryItem::winner)
             .collect();
         g.history = saved.history;
         for m in saved
@@ -198,18 +199,19 @@ impl Giveaway {
         if !m.color.is_empty() {
             u.color.clone_from(&m.color);
         }
-        u.sub = m.has_badge("subscriber") || m.has_badge("founder") || m.sub_tag;
-        u.moderator = m.has_badge("moderator") || m.mod_tag;
-        u.vip = m.has_badge("vip");
         u.owner = m.has_badge("broadcaster") || m.login == channel;
         u.last_seen = u.last_seen.max(m.received_at);
         u.msgs += 1;
         if open {
+            u.set_roles(m.roles());
             u.active_at = u.active_at.max(m.received_at);
             u.minutes.insert(m.received_at / 60_000);
             if u.keyword_at == 0 && rules::keyword_matches(&keyword, &m.text, anywhere) {
                 u.keyword_at = m.received_at;
             }
+        } else {
+            // The list is frozen: subscribing now must not let anyone in or add tickets.
+            u.later_roles = Some(m.roles());
         }
         self.record_reply(m)
     }
@@ -388,13 +390,23 @@ impl Giveaway {
         match self.state {
             RoundState::Open => Err(CommandError::EntriesAlreadyOpen),
             RoundState::Closed { .. } => {
-                self.state = RoundState::Open;
+                self.open();
                 Ok(())
             }
             RoundState::Drawing { .. } | RoundState::Revealed { .. } => {
                 Err(CommandError::DrawInProgress)
             }
         }
+    }
+
+    /// Lets the chat in, with the roles seen while entries were closed.
+    fn open(&mut self) {
+        for u in self.users.values_mut() {
+            if let Some(roles) = u.later_roles {
+                u.set_roles(roles);
+            }
+        }
+        self.state = RoundState::Open;
     }
 
     fn ensure_not_drawing(&self) -> Result<(), CommandError> {

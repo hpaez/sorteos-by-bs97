@@ -8,3 +8,12 @@ compatibility_date = "2026-12-01"
 TWITCH_CLIENT_ID = "urscm89yb4w8gmq9fcbynpi4x5lh45"
 # Twitch user id of the Sorteos_by_BS97 account (README: "Find the bot's user id").
 BOT_USER_ID = "set-me"
+
+# Counts each channel's announcements (src/limit.ts). SQLite storage is in the free plan.
+[[durable_objects.bindings]]
+name = "ANNOUNCEMENT_LIMIT"
+class_name = "AnnouncementLimit"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AnnouncementLimit"]

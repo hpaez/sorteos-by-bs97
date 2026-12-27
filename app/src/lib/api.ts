@@ -118,7 +118,7 @@ export interface HistoryEntry {
   /** Unix milliseconds. */
   At: number;
   Channel: string;
-  Items: { Prize: string; Display: string }[];
+  Items: { Prize: string; Display: string; Login?: string }[];
 }
 
 /** Past giveaways, newest first. */

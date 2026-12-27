@@ -123,7 +123,7 @@ impl Giveaway {
         for u in self.users.values_mut() {
             u.keyword_at = 0;
         }
-        self.state = RoundState::Open;
+        self.open();
         Ok(())
     }
 
@@ -141,6 +141,7 @@ impl Giveaway {
                     PrizeLabel::Numbered(_) => String::new(),
                 },
                 display: r.display.clone(),
+                login: r.login.clone(),
             })
             .collect();
         self.history.insert(

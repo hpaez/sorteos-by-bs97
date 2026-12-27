@@ -6,7 +6,7 @@ app's **client secret**, so the desktop app never does. The free plan is enough.
 | Route | What it does |
 |---|---|
 | `GET /health` | Answers `{"ok":true}` to check a deployment. |
-| `POST /oauth2/token` | Twitch's token endpoint with the secret added. Only `refresh_token` and the device code grant pass; Twitch's answer comes back unchanged. |
+| `POST /oauth2/token` | Twitch's token endpoint with the secret added. Only `refresh_token` and the device code grant pass, and only for tokens limited to the app's own scopes: any other is revoked and answered with a 403. The rest of Twitch's answers come back unchanged. |
 | `POST /announce` | Posts a message in a channel's chat as the `Sorteos_by_BS97` bot (below). |
 
 ### Announcements
@@ -18,8 +18,12 @@ The app sends `{"broadcaster_id": "...", "message": "..."}` with the streamer's 
 - its owner is the channel's broadcaster or one of its moderators.
 
 It then sends the message with an app access token, as Twitch's *Cloud Chatbot* model expects.
-Each channel gets at most 10 announcements a minute. The app writes the text in the streamer's
+Each channel gets at most 10 announcements a minute, counted by a
+[Durable Object](https://developers.cloudflare.com/durable-objects/) shared by every copy of the
+Worker; `wrangler deploy` creates it the first time. The app writes the text in the streamer's
 language; the server never changes it.
+
+Both `POST` routes refuse bodies over 8 KB with a 413.
 
 ## Develop
 

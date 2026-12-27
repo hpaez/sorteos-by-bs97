@@ -3,19 +3,31 @@ import { describe, expect, it } from "vitest";
 import type { Env, Fetch } from "../src/env";
 import { route } from "../src/index";
 import { TWITCH_TOKEN_URL } from "../src/token";
+import { fakeLimits } from "./limits";
 
-const env: Env = { TWITCH_CLIENT_ID: "cid", TWITCH_CLIENT_SECRET: "shh", BOT_USER_ID: "99" };
+const env: Env = { TWITCH_CLIENT_ID: "cid", TWITCH_CLIENT_SECRET: "shh", BOT_USER_ID: "99", ANNOUNCEMENT_LIMIT: fakeLimits() };
 
 interface Call {
   url: string;
   body: URLSearchParams;
 }
 
-/** A fake Twitch that records what it receives. */
-function twitch(status: number, answer: unknown): { fetchFn: Fetch; calls: Call[] } {
+const APP_SCOPES = ["user:read:chat", "moderator:read:chatters", "channel:bot"];
+
+/** A fake Twitch that records what it receives. Its tokens have `scopes`, or aren't valid. */
+function twitch(
+  status: number,
+  answer: unknown,
+  scopes: string[] | null = APP_SCOPES,
+): { fetchFn: Fetch; calls: Call[] } {
   const calls: Call[] = [];
   const fetchFn: Fetch = async (url, init) => {
     calls.push({ url, body: new URLSearchParams(String(init?.body ?? "")) });
+    if (url.endsWith("/validate")) {
+      return scopes
+        ? Response.json({ user_id: "7", client_id: "cid", scopes })
+        : Response.json({}, { status: 401 });
+    }
     return Response.json(answer, { status });
   };
   return { fetchFn, calls };
@@ -38,7 +50,7 @@ describe("POST /oauth2/token", () => {
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ access_token: "new", refresh_token: "next" });
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
     expect(calls[0]?.url).toBe(TWITCH_TOKEN_URL);
     const sent = Object.fromEntries(calls[0]?.body ?? []);
     expect(sent).toEqual({
@@ -63,6 +75,36 @@ describe("POST /oauth2/token", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ status: 400, message: "authorization_pending" });
     expect(calls[0]?.body.get("device_code")).toBe("dev");
+  });
+
+  it("revokes a token with scopes the app doesn't use, whatever the answer says", async () => {
+    const answer = { access_token: "wide", refresh_token: "r", scope: APP_SCOPES };
+    const { fetchFn, calls } = twitch(200, answer, [...APP_SCOPES, "channel:manage:broadcast"]);
+    const grants = [
+      { grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: "dev" },
+      { grant_type: "refresh_token", refresh_token: "old" },
+    ];
+    for (const grant of grants) {
+      const res = await route(post(grant), env, fetchFn);
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain("wide");
+      expect(calls.at(-1)?.url).toBe("https://id.twitch.tv/oauth2/revoke");
+      expect(calls.at(-1)?.body.get("token")).toBe("wide");
+    }
+  });
+
+  it("doesn't hand out a token it can't check", async () => {
+    const { fetchFn } = twitch(200, { access_token: "odd", refresh_token: "r" }, null);
+    const res = await route(post({ grant_type: "refresh_token", refresh_token: "old" }), env, fetchFn);
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain("odd");
+  });
+
+  it("refuses a huge form", async () => {
+    const { fetchFn, calls } = twitch(200, {});
+    const res = await route(post({ grant_type: "refresh_token", x: "x".repeat(9000) }), env, fetchFn);
+    expect(res.status).toBe(413);
+    expect(calls).toHaveLength(0);
   });
 
   it("refuses other grants without calling Twitch", async () => {

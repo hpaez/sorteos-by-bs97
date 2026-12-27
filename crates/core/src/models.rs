@@ -4,8 +4,18 @@ use std::collections::{BTreeSet, HashSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::rules;
+
 /// Milliseconds since the Unix epoch (UTC).
 pub type Millis = i64;
+
+/// What a person's badges say about them in the channel. It can change at any moment.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Roles {
+    pub sub: bool,
+    pub moderator: bool,
+    pub vip: bool,
+}
 
 /// Someone seen in chat, on Twitch's viewer list, or added by hand.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -31,6 +41,8 @@ pub struct ChatUser {
     pub sub: bool,
     pub moderator: bool,
     pub vip: bool,
+    /// Roles seen after entries closed. They count once entries open again.
+    pub later_roles: Option<Roles>,
     pub owner: bool,
     pub manual: bool,
     pub banned: bool,
@@ -50,6 +62,13 @@ impl ChatUser {
             },
             ..Self::default()
         }
+    }
+
+    pub fn set_roles(&mut self, roles: Roles) {
+        self.sub = roles.sub;
+        self.moderator = roles.moderator;
+        self.vip = roles.vip;
+        self.later_roles = None;
     }
 }
 
@@ -75,6 +94,15 @@ impl ChatMessage {
     #[must_use]
     pub fn has_badge(&self, badge: &str) -> bool {
         self.badges.contains(badge)
+    }
+
+    #[must_use]
+    pub fn roles(&self) -> Roles {
+        Roles {
+            sub: self.has_badge("subscriber") || self.has_badge("founder") || self.sub_tag,
+            moderator: self.has_badge("moderator") || self.mod_tag,
+            vip: self.has_badge("vip"),
+        }
     }
 }
 
@@ -110,12 +138,29 @@ pub struct DrawResult {
     pub excluded: Vec<String>,
 }
 
-/// A prize stored in the history. Same field names as the C# version.
+/// A prize stored in the history. Same field names as the C# version, which had no `Login`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "PascalCase", default)]
 pub struct HistoryItem {
     pub prize: String,
     pub display: String,
+    /// Who won. Empty in rounds saved before it was kept.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub login: String,
+}
+
+impl HistoryItem {
+    /// The winner's user name. Without one saved, the display name is the best clue: it is the
+    /// same but for the capitals, unless it is a localized one ("安娜"), which gives no clue.
+    #[must_use]
+    pub fn winner(&self) -> Option<String> {
+        let login = if self.login.is_empty() {
+            self.display.to_lowercase()
+        } else {
+            self.login.clone()
+        };
+        rules::is_valid_login(&login).then_some(login)
+    }
 }
 
 /// A finished giveaway, in `history.json`.
@@ -154,10 +199,23 @@ mod tests {
             h[0].items[0],
             HistoryItem {
                 prize: "Juego".into(),
-                display: "Ana".into()
+                display: "Ana".into(),
+                login: String::new(),
             }
         );
         assert_eq!(serde_json::to_string(&h).unwrap(), json);
+    }
+
+    #[test]
+    fn a_winner_is_known_by_login_whatever_their_display_name() {
+        let item = |login: &str, display: &str| HistoryItem {
+            login: login.into(),
+            display: display.into(),
+            ..HistoryItem::default()
+        };
+        assert_eq!(item("ana_cn", "安娜").winner(), Some("ana_cn".into()));
+        assert_eq!(item("", "Ana").winner(), Some("ana".into()));
+        assert_eq!(item("", "安娜").winner(), None);
     }
 
     #[test]

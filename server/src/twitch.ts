@@ -8,6 +8,7 @@ export const HELIX_BASE = "https://api.twitch.tv/helix";
 export interface TokenOwner {
   userId: string;
   clientId: string;
+  scopes: string[];
 }
 
 /** `GET /oauth2/validate`; `null` when Twitch doesn't accept the token. */
@@ -16,11 +17,17 @@ export async function validate(token: string, fetchFn: Fetch): Promise<TokenOwne
   if (!res.ok) {
     return null;
   }
-  const body = (await res.json()) as { user_id?: string; client_id?: string };
+  const body = (await res.json()) as { user_id?: string; client_id?: string; scopes?: string[] | null };
   if (!body.user_id || !body.client_id) {
     return null;
   }
-  return { userId: body.user_id, clientId: body.client_id };
+  return { userId: body.user_id, clientId: body.client_id, scopes: body.scopes ?? [] };
+}
+
+/** `POST /oauth2/revoke`: the token stops working. */
+export async function revoke(token: string, env: Env, fetchFn: Fetch): Promise<void> {
+  const body = new URLSearchParams({ client_id: env.TWITCH_CLIENT_ID, token });
+  await fetchFn(`${ID_BASE}/revoke`, { method: "POST", body });
 }
 
 /**

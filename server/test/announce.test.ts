@@ -1,11 +1,13 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LIMIT, resetLimits } from "../src/announce";
+import { MAX_BODY_BYTES } from "../src/body";
 import type { Env, Fetch } from "../src/env";
 import { route } from "../src/index";
+import { LIMIT, WINDOW_MS } from "../src/limit";
 import { forgetAppToken } from "../src/twitch";
+import { fakeLimits } from "./limits";
 
-const env: Env = { TWITCH_CLIENT_ID: "cid", TWITCH_CLIENT_SECRET: "shh", BOT_USER_ID: "99" };
+let env: Env;
 
 interface Twitch {
   validate?: { status: number; body: unknown };
@@ -50,7 +52,12 @@ const ok = { broadcaster_id: "42", message: "  Giveaway open! Type !raffle  " };
 
 describe("POST /announce", () => {
   beforeEach(() => {
-    resetLimits();
+    env = {
+      TWITCH_CLIENT_ID: "cid",
+      TWITCH_CLIENT_SECRET: "shh",
+      BOT_USER_ID: "99",
+      ANNOUNCEMENT_LIMIT: fakeLimits(),
+    };
     forgetAppToken();
   });
 
@@ -119,6 +126,35 @@ describe("POST /announce", () => {
     expect((await route(announce(ok), env, fetchFn)).status).toBe(429);
     const other = await route(announce({ ...ok, broadcaster_id: "43" }), env, fetchFn);
     expect(other.status).toBe(200);
+  });
+
+  it("allows announcements again once the window passes", async () => {
+    vi.useFakeTimers();
+    try {
+      const { fetchFn } = twitch();
+      for (let i = 0; i <= LIMIT; i += 1) {
+        await route(announce(ok), env, fetchFn);
+      }
+      vi.advanceTimersByTime(WINDOW_MS);
+      expect((await route(announce(ok), env, fetchFn)).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("refuses a huge body without asking Twitch, whatever its size header says", async () => {
+    const { fetchFn, calls } = twitch();
+    const huge = JSON.stringify({ ...ok, extra: "x".repeat(MAX_BODY_BYTES) });
+    const headers = { Authorization: "Bearer any" };
+    const honest = new Request("https://bot.example/announce", {
+      method: "POST",
+      headers: { ...headers, "Content-Length": String(huge.length) },
+      body: huge,
+    });
+    const silent = new Request("https://bot.example/announce", { method: "POST", headers, body: huge });
+    expect((await route(honest, env, fetchFn)).status).toBe(413);
+    expect((await route(silent, env, fetchFn)).status).toBe(413);
+    expect(calls).toHaveLength(0);
   });
 
   it("reports a message Twitch dropped", async () => {
