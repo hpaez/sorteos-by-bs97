@@ -69,15 +69,19 @@ impl<R: Refresher, V: CredentialVault, C: Clock> Session<R, V, C> {
 
     /// After a successful sign-in: keeps and saves the new credentials.
     pub async fn signed_in(&self, credentials: Credentials) {
+        // The vault changes only under the lock: a renewal in progress saves its tokens when it
+        // ends, and would otherwise put back the ones of the previous session.
+        let mut guard = self.credentials.lock().await;
         // A vault failure only means signing in again next time.
         let _ = self.vault.save(&credentials);
-        *self.credentials.lock().await = Some(credentials);
+        *guard = Some(credentials);
     }
 
-    /// Forgets the session here and in the vault.
+    /// Forgets the session here and in the vault, after any renewal in progress.
     pub async fn sign_out(&self) {
+        let mut guard = self.credentials.lock().await;
         let _ = self.vault.clear();
-        *self.credentials.lock().await = None;
+        *guard = None;
     }
 
     /// Who is signed in, if anyone.

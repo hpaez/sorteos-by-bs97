@@ -57,7 +57,8 @@ fn reads_files_written_by_the_csharp_version() {
         state.history[0].items,
         [HistoryItem {
             prize: "Skin".into(),
-            display: "Ana".into()
+            display: "Ana".into(),
+            login: String::new(),
         }]
     );
 }

@@ -48,6 +48,32 @@ fn closing_freezes_the_list() {
 }
 
 #[test]
+fn subscribing_after_closing_counts_from_the_next_opening() {
+    let (mut g, clock) = giveaway(Settings {
+        subs_only: true,
+        ..Settings::default()
+    });
+    chat(&mut g, &clock, "ana", "hola");
+    g.close_entries().unwrap();
+    let mut m = msg("ana", "just subscribed", clock.now());
+    m.badges.insert("subscriber".into());
+    g.on_chat(&m);
+    assert_eq!(
+        g.eligibility(&g.users["ana"]),
+        Err(Ineligible::NotSubscriber)
+    );
+    g.reopen_entries().unwrap();
+    assert_eq!(g.eligibility(&g.users["ana"]), Ok(()));
+    // Losing the badge doesn't take anyone off a frozen list either.
+    g.begin_draw().unwrap();
+    chat(&mut g, &clock, "ana", "bye");
+    g.reveal().unwrap();
+    assert!(g.users["ana"].sub);
+    g.new_round().unwrap();
+    assert!(!g.users["ana"].sub);
+}
+
+#[test]
 fn intake_tracks_badges_owner_and_manual_entries() {
     let (mut g, clock) = giveaway(Settings {
         channel: "bassote97".into(),
@@ -109,15 +135,23 @@ fn restore_brings_back_lists_manual_people_and_earlier_winners() {
         history: vec![HistoryEntry {
             at: T0,
             channel: "bs97".into(),
-            items: vec![HistoryItem {
-                prize: String::new(),
-                display: "Beto".into(),
-            }],
+            items: vec![
+                HistoryItem {
+                    display: "Beto".into(),
+                    ..HistoryItem::default()
+                },
+                HistoryItem {
+                    display: "安娜".into(),
+                    login: "ana_cn".into(),
+                    ..HistoryItem::default()
+                },
+            ],
         }],
     };
     let g = Giveaway::restore(saved, Box::new(ManualClock::at(T0)), Box::new(OsRandom));
     assert!(g.blacklist.contains("nightbot"));
     assert!(g.previous_winners.contains("beto"));
+    assert!(g.previous_winners.contains("ana_cn"));
     assert_eq!(g.history.len(), 1);
     assert_eq!(
         g.manual_users(),

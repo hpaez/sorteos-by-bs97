@@ -169,3 +169,42 @@ async fn sign_in_and_out() {
     assert_eq!(s.vault.load(), Ok(None));
     assert_eq!(s.user().await, None);
 }
+
+/// Starts a renewal and returns once it is waiting for Twitch's answer.
+async fn renewal_in_progress(s: &Arc<TestSession>) -> tokio::task::JoinHandle<()> {
+    let task = tokio::spawn({
+        let s = Arc::clone(s);
+        async move {
+            let _ = s.access_token().await;
+        }
+    });
+    while s.refresher.calls.load(Ordering::SeqCst) == 0 {
+        tokio::task::yield_now().await;
+    }
+    task
+}
+
+#[tokio::test(start_paused = true)]
+async fn signing_out_during_a_renewal_leaves_nothing_in_the_vault() {
+    let s = session(Ok(()), NOW - 1);
+    let renewal = renewal_in_progress(&s).await;
+    s.sign_out().await;
+    renewal.await.unwrap();
+    assert_eq!(s.vault.load(), Ok(None));
+    assert_eq!(s.user().await, None);
+}
+
+#[tokio::test(start_paused = true)]
+async fn signing_in_during_a_renewal_keeps_the_new_account() {
+    let s = session(Ok(()), NOW - 1);
+    let renewal = renewal_in_progress(&s).await;
+    let other = Credentials {
+        user_id: "43".into(),
+        login: "other".into(),
+        ..saved(NOW + 3_600_000).load().unwrap().unwrap()
+    };
+    s.signed_in(other.clone()).await;
+    renewal.await.unwrap();
+    assert_eq!(s.vault.load(), Ok(Some(other)));
+    assert_eq!(s.user().await, Some(("43".into(), "other".into())));
+}
