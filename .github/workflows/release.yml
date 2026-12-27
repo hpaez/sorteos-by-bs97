@@ -31,6 +31,7 @@ permissions:
 jobs:
   prepare:
     name: What is new
+    if: false # TEMPORARY
     runs-on: ubuntu-latest
     outputs:
       last: ${{ steps.changes.outputs.last }}
@@ -215,6 +216,9 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           working_directory: app
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
       - name: Set up
         run: |
           mise trust -q server/mise.toml
@@ -235,8 +239,9 @@ jobs:
           echo '// touched' >> crates/core/src/clock.rs
           echo '// touched' >> app/src/main.ts
           echo '// touched' >> server/src/env.ts
-          echo >> Cargo.lock
-          echo >> app/package-lock.json
+          sed -i '3i # touched' Cargo.lock
+          sed -i 's/"lockfileVersion": 3/"lockfileVersion":  3/' app/package-lock.json
+          git diff --stat
           git add -A && git commit -q -m good
           time git push local try
           time git push local try:again
