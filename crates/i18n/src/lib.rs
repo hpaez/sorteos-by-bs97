@@ -3,7 +3,7 @@
 //! The domain returns values ([`Ineligible`], [`Response`], [`CommandError`], …); this crate
 //! turns them into words with [Project Fluent](https://projectfluent.org). The `.ftl` files in
 //! `locales/` are compiled into the binary, so the app ships as one file. Callers use the typed
-//! methods of [`Translator`] and never see message ids.
+//! methods of [`Translator`]; only the GPUI window's fixed labels are asked for by message id.
 
 use fluent_bundle::concurrent::FluentBundle;
 use fluent_bundle::{FluentArgs, FluentResource};
@@ -46,6 +46,14 @@ pub fn pick_language(chosen: Option<Language>, system_locale: Option<&str>) -> L
 #[must_use]
 pub fn system_locale() -> Option<String> {
     sys_locale::get_locale()
+}
+
+/// A value put into a window label, such as `{ $count }`.
+#[derive(Debug, Clone, Copy)]
+pub enum Arg<'a> {
+    Text(&'a str),
+    /// Numbers pick the plural form.
+    Number(f64),
 }
 
 /// Formats text in one language. Cheap to share between threads.
@@ -360,6 +368,26 @@ impl Translator {
             UpdateError::Install => "error-update-install",
         };
         self.format(id, None)
+    }
+
+    /// A label of the window, by its id in the `.ftl` files. The domain's values have their
+    /// own typed methods above; this is for buttons, titles and other fixed text.
+    #[must_use]
+    pub fn label(&self, id: &str) -> String {
+        self.format(id, None)
+    }
+
+    /// A label with values in it.
+    #[must_use]
+    pub fn label_with(&self, id: &str, args: &[(&str, Arg<'_>)]) -> String {
+        let mut fluent = FluentArgs::new();
+        for &(name, value) in args {
+            match value {
+                Arg::Text(text) => fluent.set(name, text),
+                Arg::Number(number) => fluent.set(name, number),
+            }
+        }
+        self.format(id, Some(&fluent))
     }
 
     /// Formats one message. A missing id shows up as the id itself, never as a crash.

@@ -21,6 +21,9 @@ then `mise install && mise run install && mise run dev` inside `app/`. You don't
 developer app or the client secret: the app uses the project's public Client ID and its bot server,
 and **Try a demo** on the Giveaway page runs whole giveaways without a stream.
 
+The window is moving from Tauri to GPUI. Until that is done, `app/` is the released one; try the new one
+with `cargo run -p sorteo-desktop`.
+
 Only touch `server/` if your change needs it; see [server/README.md](server/README.md).
 
 ## Making a change

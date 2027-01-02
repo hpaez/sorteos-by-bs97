@@ -1,0 +1,26 @@
+[package]
+name = "sorteo-desktop"
+description = "Sorteos by BS97: the desktop app drawn with GPUI. Not shipped until it does everything the Tauri one does."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sorteo-core = { path = "../core" }
+sorteo-i18n = { path = "../i18n" }
+sorteo-session = { path = "../session" }
+sorteo-storage = { path = "../storage" }
+gpui-kit = "=1.2.0"
+serde_json.workspace = true
+anyhow = "1"
+tokio = { version = "1.54", features = ["sync"] }
+
+[dev-dependencies]
+gpui-kit = { version = "=1.2.0", features = ["test-support"] }
+tempfile = "3"
