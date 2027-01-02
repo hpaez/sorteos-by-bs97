@@ -10,6 +10,7 @@
 mod assets;
 mod page;
 mod shell;
+mod theme;
 
 use std::sync::Arc;
 
@@ -36,6 +37,7 @@ fn main() {
         .with_assets(assets::AppAssets)
         .run(move |cx| {
             gpui_kit::init(cx);
+            theme::init(cx);
             let options = WindowOptions {
                 window_bounds: Some(WindowBounds::centered(None, size(px(1280.), px(800.)), cx)),
                 window_min_size: Some(size(px(960.), px(600.))),

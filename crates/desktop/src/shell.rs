@@ -11,6 +11,7 @@ use sorteo_session::state::AppState;
 use sorteo_storage::JsonStore;
 
 use crate::page::Page;
+use crate::theme;
 
 /// Narrower windows show the menu as icons only, like the Tauri window.
 const NARROW: Pixels = px(900.);
@@ -20,10 +21,19 @@ pub struct Shell {
     page: Page,
     /// The problem in the status bar was dismissed: hidden until a newer one.
     dismissed: usize,
+    _appearance: Subscription,
 }
 
 impl Shell {
-    pub fn new(state: Arc<AppState<JsonStore>>, _: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        state: Arc<AppState<JsonStore>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        theme::apply(state.theme(), window, cx);
+        let appearance = cx.observe_window_appearance(window, |this, window, cx| {
+            theme::apply(this.state.theme(), window, cx);
+        });
         // Problems reported by background tasks redraw the status bar.
         let (news, mut heard) = tokio::sync::mpsc::unbounded_channel();
         state.problems().on_problem(move |_| {
@@ -42,6 +52,7 @@ impl Shell {
             state,
             page: Page::default(),
             dismissed: 0,
+            _appearance: appearance,
         }
     }
 
