@@ -7,13 +7,17 @@ use sorteo_storage::JsonStore;
 
 use super::Shell;
 use crate::page::Page;
+use crate::theme;
 
 /// Drawing a label that a language lacks fails a debug assertion, so this also checks them.
 #[gpui_kit::test]
 fn the_menu_opens_every_page_in_both_languages(cx: &mut TestAppContext) {
     let dir = tempfile::tempdir().unwrap();
     let state = Arc::new(AppState::load(JsonStore::open(dir.path()).unwrap(), None));
-    cx.update(gpui_kit::init);
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        theme::init(cx);
+    });
     let window = cx.add_window({
         let state = Arc::clone(&state);
         move |window, cx| Shell::new(state, window, cx)

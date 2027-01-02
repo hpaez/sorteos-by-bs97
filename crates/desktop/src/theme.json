@@ -1,0 +1,71 @@
+{
+  "name": "Sorteos by BS97",
+  "themes": [
+    {
+      "name": "BS97 Dark",
+      "mode": "dark",
+      "colors": {
+        "background": "#18181b",
+        "foreground": "#efeff1",
+        "muted.background": "#26262c",
+        "muted.foreground": "#adadb8",
+        "border": "#3a3a3d",
+        "input.border": "#3a3a3d",
+        "primary.background": "#9147ff",
+        "primary.hover.background": "#a366ff",
+        "primary.active.background": "#772ce8",
+        "primary.foreground": "#ffffff",
+        "secondary.background": "#26262c",
+        "secondary.hover.background": "#2f2f35",
+        "secondary.active.background": "#3a3a3d",
+        "secondary.foreground": "#efeff1",
+        "accent.background": "#2f2f35",
+        "accent.foreground": "#efeff1",
+        "popover.background": "#2f2f35",
+        "popover.foreground": "#efeff1",
+        "link": "#bf94ff",
+        "ring": "#9147ff",
+        "success.background": "#00c853",
+        "warning.background": "#ffb300",
+        "danger.background": "#eb0400",
+        "sidebar.background": "#0e0e10",
+        "sidebar.foreground": "#adadb8",
+        "sidebar.border": "#3a3a3d",
+        "group_box.background": "#1f1f23"
+      }
+    },
+    {
+      "name": "BS97 Light",
+      "mode": "light",
+      "colors": {
+        "background": "#f4f4f6",
+        "foreground": "#0e0e10",
+        "muted.background": "#f0f0f3",
+        "muted.foreground": "#5c5c66",
+        "border": "#d3d3d9",
+        "input.border": "#d3d3d9",
+        "primary.background": "#9147ff",
+        "primary.hover.background": "#a366ff",
+        "primary.active.background": "#772ce8",
+        "primary.foreground": "#ffffff",
+        "secondary.background": "#f0f0f3",
+        "secondary.hover.background": "#ececf0",
+        "secondary.active.background": "#d3d3d9",
+        "secondary.foreground": "#0e0e10",
+        "accent.background": "#f0f0f3",
+        "accent.foreground": "#0e0e10",
+        "popover.background": "#ffffff",
+        "popover.foreground": "#0e0e10",
+        "link": "#772ce8",
+        "ring": "#9147ff",
+        "success.background": "#00a344",
+        "warning.background": "#b77d00",
+        "danger.background": "#d60000",
+        "sidebar.background": "#ffffff",
+        "sidebar.foreground": "#5c5c66",
+        "sidebar.border": "#d3d3d9",
+        "group_box.background": "#ffffff"
+      }
+    }
+  ]
+}

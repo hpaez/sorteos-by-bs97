@@ -11,6 +11,7 @@ use sorteo_session::state::AppState;
 use sorteo_storage::JsonStore;
 
 use crate::page::Page;
+use crate::theme;
 
 /// Narrower windows show the menu as icons only, like the Tauri window.
 const NARROW: Pixels = px(900.);
@@ -20,6 +21,7 @@ pub struct Shell {
     page: Page,
     /// The problem in the status bar was dismissed: hidden until a newer one.
     dismissed: usize,
+    _appearance: Subscription,
 }
 
 impl Shell {
