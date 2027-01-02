@@ -1,0 +1,21 @@
+[package]
+name = "sorteo-session"
+description = "Sorteos by BS97: what the app keeps while it runs and shows on screen, whatever draws the window."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sorteo-core = { path = "../core" }
+sorteo-i18n = { path = "../i18n" }
+sorteo-storage = { path = "../storage" }
+serde.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

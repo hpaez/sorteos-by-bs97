@@ -3438,6 +3438,7 @@ dependencies = [
  "serde_json",
  "sorteo-core",
  "sorteo-i18n",
+ "sorteo-session",
  "sorteo-storage",
  "sorteo-twitch",
  "tauri",
@@ -3468,6 +3469,17 @@ dependencies = [
  "sorteo-core",
  "sys-locale",
  "unic-langid",
+]
+
+[[package]]
+name = "sorteo-session"
+version = "3.0.0"
+dependencies = [
+ "serde",
+ "sorteo-core",
+ "sorteo-i18n",
+ "sorteo-storage",
+ "tempfile",
 ]
 
 [[package]]

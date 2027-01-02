@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
 use crate::chat::PARTICIPANTS_CHANGED;
-use crate::state::AppState;
+use sorteo_session::state::AppState;
 
 /// Made-up viewers: name, colour and badge.
 const VIEWERS: [(&str, &str, &str); 16] = [
