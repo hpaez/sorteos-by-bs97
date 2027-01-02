@@ -3,20 +3,17 @@
 //! The anonymous connection needs no sign-in and also reports bans; Twitch's own chat
 //! timestamps are never used (bug 2).
 
+use std::sync::Arc;
+
 use serde::Serialize;
 use sorteo_core::chat::ChatStatus;
 use sorteo_core::clock::SystemClock;
-use sorteo_storage::JsonStore;
+use sorteo_core::storage::Store;
 use sorteo_twitch::chat::{AnonymousChat, ChatOptions, ChatUpdate};
-use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
-use sorteo_session::state::AppState;
-
-/// Event: the connection changed state; payload is [`Status`].
-pub const CHAT_STATUS: &str = "chat-status";
-/// Event: someone chatted or was banned; the window reloads the participant list.
-pub const PARTICIPANTS_CHANGED: &str = "participants-changed";
+use crate::events::Events;
+use crate::state::AppState;
 
 /// [`ChatStatus`] as the window receives it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -50,16 +47,21 @@ pub struct ChatRunner {
 }
 
 impl ChatRunner {
-    /// Leaves any previous channel and starts reading `channel`. Must run inside the async
-    /// runtime (any async command does).
-    pub async fn connect(&self, app: AppHandle, channel: &str) {
+    /// Leaves any previous channel and starts reading `channel`. Must run inside the Tokio
+    /// runtime.
+    pub async fn connect<S: Store + Send + Sync + 'static>(
+        &self,
+        state: Arc<AppState<S>>,
+        events: Arc<dyn Events>,
+        channel: &str,
+    ) {
         self.disconnect().await;
         let (chat, mut updates) =
             AnonymousChat::connect(channel, ChatOptions::default(), SystemClock);
         *self.current.lock().await = Some(chat);
-        tauri::async_runtime::spawn(async move {
+        tokio::spawn(async move {
             while let Some(update) = updates.recv().await {
-                apply(&app, update);
+                apply(&state, events.as_ref(), update);
             }
         });
     }
@@ -71,9 +73,7 @@ impl ChatRunner {
     }
 }
 
-fn apply(app: &AppHandle, update: ChatUpdate) {
-    let state = app.state::<AppState<JsonStore>>();
-    // Emitting only fails when no window listens, which is harmless.
+fn apply<S: Store>(state: &AppState<S>, events: &dyn Events, update: ChatUpdate) {
     match update {
         ChatUpdate::Status(status) => {
             if matches!(status, ChatStatus::ChannelNotFound | ChatStatus::Refused) {
@@ -81,15 +81,15 @@ fn apply(app: &AppHandle, update: ChatUpdate) {
                 let channel = state.channel();
                 state.report(text.chat_failed(&channel, status == ChatStatus::ChannelNotFound));
             }
-            let _ = app.emit(CHAT_STATUS, Status::from(status));
+            events.chat_status(status.into());
         }
         ChatUpdate::Message(message) => {
             state.with_giveaway(|g| g.on_chat(&message));
-            let _ = app.emit(PARTICIPANTS_CHANGED, ());
+            events.participants_changed();
         }
         ChatUpdate::Banned(login) => {
             state.with_giveaway(|g| g.ban(&login));
-            let _ = app.emit(PARTICIPANTS_CHANGED, ());
+            events.participants_changed();
         }
     }
 }

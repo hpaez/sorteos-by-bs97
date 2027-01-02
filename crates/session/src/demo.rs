@@ -2,17 +2,17 @@
 //! without going live. The messages go through the same engine as real chat.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 use std::time::Duration;
 
 use sorteo_core::clock::{Clock, SystemClock};
 use sorteo_core::models::{ChatMessage, Millis};
-use sorteo_storage::JsonStore;
-use tauri::async_runtime::JoinHandle;
-use tauri::{AppHandle, Emitter, Manager};
+use sorteo_core::storage::Store;
 use tokio::sync::Mutex;
+use tokio::task::JoinHandle;
 
-use crate::chat::PARTICIPANTS_CHANGED;
-use sorteo_session::state::AppState;
+use crate::events::Events;
+use crate::state::AppState;
 
 /// Made-up viewers: name, colour and badge.
 const VIEWERS: [(&str, &str, &str); 16] = [
@@ -81,19 +81,20 @@ pub struct DemoRunner {
 
 impl DemoRunner {
     /// Forgets real chat activity and starts made-up chat.
-    pub async fn start(&self, app: AppHandle) {
+    pub async fn start<S: Store + Send + Sync + 'static>(
+        &self,
+        state: Arc<AppState<S>>,
+        events: Arc<dyn Events>,
+    ) {
         self.stop().await;
-        app.state::<AppState<JsonStore>>()
-            .with_giveaway(sorteo_core::giveaway::Giveaway::clear_chat_users);
-        let task = tauri::async_runtime::spawn(async move {
+        state.with_giveaway(sorteo_core::giveaway::Giveaway::clear_chat_users);
+        let task = tokio::spawn(async move {
             for i in 0..DEMO_MESSAGES {
-                let state = app.state::<AppState<JsonStore>>();
                 state.with_giveaway(|g| {
                     let m = message(i, &g.settings.keyword, SystemClock.now());
                     g.on_chat(&m);
                 });
-                // Only fails when no window listens, which is harmless.
-                let _ = app.emit(PARTICIPANTS_CHANGED, ());
+                events.participants_changed();
                 tokio::time::sleep(EVERY).await;
             }
         });

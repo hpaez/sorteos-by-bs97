@@ -1,21 +1,21 @@
 //! Composition root: builds the adapters, hands them to the engine, and serves the window.
 //! Nothing below this crate knows about Tauri.
 
-mod chat;
 mod commands;
-mod demo;
-mod sign_in;
+mod events;
 mod updates;
+
+use std::sync::Arc;
 
 use sorteo_storage::{ErrorLog, JsonStore, KeyringVault};
 use tauri::{Emitter, Manager};
 
-use crate::chat::ChatRunner;
-use crate::demo::DemoRunner;
-use crate::sign_in::SignIn;
 use crate::updates::Updates;
+use sorteo_session::chat::ChatRunner;
 use sorteo_session::chests::Chests;
+use sorteo_session::demo::DemoRunner;
 use sorteo_session::problems::Problems;
+use sorteo_session::sign_in::SignIn;
 use sorteo_session::state::AppState;
 
 /// Event: a problem was shown and logged; payload is its message.
@@ -43,7 +43,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
-            app.state::<AppState<JsonStore>>()
+            app.state::<Arc<AppState<JsonStore>>>()
                 .problems()
                 .on_problem(move |message| {
                     // Only fails when no window listens, which is harmless.
@@ -51,7 +51,7 @@ pub fn run() {
                 });
             Ok(())
         })
-        .manage(state)
+        .manage(Arc::new(state))
         .manage(SignIn::for_app(vault))
         .manage(ChatRunner::default())
         .manage(DemoRunner::default())

@@ -4,6 +4,8 @@
 // Tauri hands commands their `State` and `AppHandle` by value.
 #![allow(clippy::needless_pass_by_value)]
 
+use std::sync::Arc;
+
 use serde::Serialize;
 use sorteo_core::chests::ChestPool;
 use sorteo_core::clock::{Clock, SystemClock};
@@ -14,20 +16,22 @@ use sorteo_core::update::UpdateError;
 use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
-use crate::chat::ChatRunner;
-use crate::demo::DemoRunner;
-use crate::sign_in::{SignIn, SignInCode};
-use crate::updates::{self, NewVersion, Updates};
+use crate::events::WindowEvents;
+use crate::updates::{NewVersion, Updates};
+use sorteo_session::chat::ChatRunner;
 use sorteo_session::chests::{ChestRound, Chests};
+use sorteo_session::demo::DemoRunner;
 use sorteo_session::participants::{self, Participants};
 use sorteo_session::problems::Problem;
 use sorteo_session::round::{self, Round};
+use sorteo_session::sign_in::{SignIn, SignInCode};
 use sorteo_session::state::AppState;
+use sorteo_session::update;
 
 /// Event sent to the window when the language in use changes.
 pub const LANGUAGE_CHANGED: &str = "language-changed";
 
-type Shared<'a> = State<'a, AppState<JsonStore>>;
+type Shared<'a> = State<'a, Arc<AppState<JsonStore>>>;
 type Twitch<'a> = State<'a, SignIn<KeyringVault>>;
 
 /// What the window needs at start-up.
@@ -219,7 +223,8 @@ pub async fn connect_chat(
     demo.stop().await;
     let channel = state.channel();
     if !channel.is_empty() {
-        chat.connect(app, &channel).await;
+        let events = Arc::new(WindowEvents(app));
+        chat.connect(Arc::clone(&state), events, &channel).await;
     }
     Ok(())
 }
@@ -234,11 +239,13 @@ pub async fn disconnect_chat(chat: State<'_, ChatRunner>) -> Result<(), ()> {
 #[tauri::command]
 pub async fn start_demo(
     app: AppHandle,
+    state: Shared<'_>,
     chat: State<'_, ChatRunner>,
     demo: State<'_, DemoRunner>,
 ) -> Result<(), ()> {
     chat.disconnect().await;
-    demo.start(app).await;
+    let events = Arc::new(WindowEvents(app));
+    demo.start(Arc::clone(&state), events).await;
     Ok(())
 }
 
@@ -482,7 +489,7 @@ pub async fn install_update(
     chests: State<'_, Chests>,
     updates: State<'_, Updates>,
 ) -> Result<(), String> {
-    match updates.install(|| updates::busy(&state, &chests)).await {
+    match updates.install(|| update::busy(&state, &chests)).await {
         // On Windows the installer has already closed the app and opens it again.
         Ok(()) => app.restart(),
         // Not a problem to log: the streamer only has to wait.
