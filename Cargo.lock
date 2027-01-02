@@ -3445,9 +3445,6 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "tauri-plugin-updater",
- "tempfile",
- "tokio",
- "wiremock",
 ]
 
 [[package]]
@@ -3476,10 +3473,14 @@ name = "sorteo-session"
 version = "3.0.0"
 dependencies = [
  "serde",
+ "serde_json",
  "sorteo-core",
  "sorteo-i18n",
  "sorteo-storage",
+ "sorteo-twitch",
  "tempfile",
+ "tokio",
+ "wiremock",
 ]
 
 [[package]]

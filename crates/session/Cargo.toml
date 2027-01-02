@@ -15,7 +15,12 @@ workspace = true
 sorteo-core = { path = "../core" }
 sorteo-i18n = { path = "../i18n" }
 sorteo-storage = { path = "../storage" }
+sorteo-twitch = { path = "../twitch" }
 serde.workspace = true
+tokio = { version = "1.54", features = ["rt", "sync", "time"] }
 
 [dev-dependencies]
 tempfile = "3"
+tokio = { version = "1.54", features = ["macros", "rt"] }
+serde_json.workspace = true
+wiremock = "0.6"

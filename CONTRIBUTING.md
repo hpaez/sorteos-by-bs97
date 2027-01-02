@@ -50,8 +50,7 @@ Pull requests are merged with *squash*, so the title becomes a commit and a line
 [changelog](CHANGELOG.md), which streamers read, also inside the app. Write it in plain words and in
 the imperative, starting with the area: `Chat: reconnect after Twitch restarts`. The areas `CI`,
 `Dependencies`, `Docs`, `Internal`, `Release`, `Server`, `Tests` and `Tools` are for what doesn't change
-the app,
-and stay out of it. Nobody edits the changelog by hand: the release writes it.
+the app, and stay out of it. Nobody edits the changelog by hand: the release writes it.
 
 ## Releases
 

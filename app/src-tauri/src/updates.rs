@@ -8,13 +8,9 @@ use std::time::Duration;
 
 use serde::Serialize;
 use sorteo_core::settings::Language;
-use sorteo_core::storage::Store;
 use sorteo_core::update::UpdateError;
 use tauri::AppHandle;
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
-
-use sorteo_session::chests::Chests;
-use sorteo_session::state::AppState;
 
 const CHECK_TIMEOUT: Duration = Duration::from_secs(15);
 
@@ -82,11 +78,6 @@ impl Updates {
     }
 }
 
-/// Whether restarting now would lose a giveaway or the list of chests still to be gifted.
-pub fn busy<S: Store>(state: &AppState<S>, chests: &Chests) -> bool {
-    chests.pending() || state.with_giveaway(|g| g.in_progress())
-}
-
 /// The installer to download: the one in the language the app is using. The names are the
 /// ones `.github/scripts/update_manifest.py` writes.
 fn target(language: Language) -> &'static str {
@@ -100,39 +91,5 @@ fn failure(error: &Error) -> UpdateError {
     match error {
         Error::Reqwest(_) | Error::Network(_) => UpdateError::Download,
         _ => UpdateError::Install,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use sorteo_core::chests::{ChestPool, ChestWinner};
-    use sorteo_core::giveaway::Giveaway;
-    use sorteo_storage::JsonStore;
-
-    use super::*;
-
-    #[test]
-    fn a_giveaway_or_chests_to_gift_hold_the_update_back() {
-        let dir = tempfile::tempdir().unwrap();
-        let state = AppState::load(JsonStore::open(dir.path()).unwrap(), None);
-        let chests = Chests::default();
-        assert!(!busy(&state, &chests));
-
-        state.play(Giveaway::close_entries).unwrap();
-        assert!(busy(&state, &chests));
-        state.play(Giveaway::reopen_entries).unwrap();
-        assert!(!busy(&state, &chests));
-
-        let ana = ChestWinner {
-            login: "ana".into(),
-            display: "Ana".into(),
-            color: String::new(),
-            chests: 2,
-            given: false,
-        };
-        chests.replace(ChestPool::Everyone, vec![ana]);
-        assert!(busy(&state, &chests));
-        chests.mark_given("ana", true);
-        assert!(!busy(&state, &chests));
     }
 }
