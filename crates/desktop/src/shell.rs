@@ -23,15 +23,7 @@ pub struct Shell {
 }
 
 impl Shell {
-    pub fn new(
-        state: Arc<AppState<JsonStore>>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        theme::apply(state.theme(), window, cx);
-        let appearance = cx.observe_window_appearance(window, |this, window, cx| {
-            theme::apply(this.state.theme(), window, cx);
-        });
+    pub fn new(state: Arc<AppState<JsonStore>>, _: &mut Window, cx: &mut Context<Self>) -> Self {
         // Problems reported by background tasks redraw the status bar.
         let (news, mut heard) = tokio::sync::mpsc::unbounded_channel();
         state.problems().on_problem(move |_| {
@@ -50,7 +42,6 @@ impl Shell {
             state,
             page: Page::default(),
             dismissed: 0,
-            _appearance: appearance,
         }
     }
 
