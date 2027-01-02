@@ -25,6 +25,7 @@ implements a port. Dependencies only point inwards.
 | `sorteo-i18n` | Adapter | Loads `locales/{en,es}/*.ftl` and formats user-facing text | `sorteo-core` |
 | `sorteo-session` | Application | The state holder (`AppState`), the chat, demo and sign-in runners, the views the window shows (participants, round, chests) and the problem log | `sorteo-core`, `sorteo-i18n`, `sorteo-storage`, `sorteo-twitch` |
 | `sorteo-app` (`app/src-tauri`) | Composition root | Wires adapters into the engine and exposes Tauri commands and events; the window (`app/src`, Svelte) calls them through `src/lib/api.ts` and reads its labels from the same `locales/` files | everything above |
+| `sorteo-desktop` (`crates/desktop`) | Composition root | The same app drawn with [GPUI](https://www.gpui.rs) through [GPUI Kit](https://gpui-kit.com). Being built to replace `sorteo-app`; not released yet | `sorteo-core`, `sorteo-i18n`, `sorteo-session`, `sorteo-storage` |
 | `server/` | Separate deployable | Keeps the client secret, refreshes tokens, posts bot announcements | Twitch only |
 
 Each crate lives in `crates/<name>` without the prefix (`crates/core` holds `sorteo-core`). The package
