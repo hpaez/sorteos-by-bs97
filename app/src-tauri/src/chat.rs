@@ -11,7 +11,7 @@ use sorteo_twitch::chat::{AnonymousChat, ChatOptions, ChatUpdate};
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::Mutex;
 
-use crate::state::AppState;
+use sorteo_session::state::AppState;
 
 /// Event: the connection changed state; payload is [`Status`].
 pub const CHAT_STATUS: &str = "chat-status";

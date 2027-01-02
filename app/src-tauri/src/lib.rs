@@ -2,26 +2,21 @@
 //! Nothing below this crate knows about Tauri.
 
 mod chat;
-mod chests;
 mod commands;
 mod demo;
-mod participants;
-mod problems;
-mod round;
 mod sign_in;
-mod state;
 mod updates;
 
 use sorteo_storage::{ErrorLog, JsonStore, KeyringVault};
 use tauri::{Emitter, Manager};
 
 use crate::chat::ChatRunner;
-use crate::chests::Chests;
 use crate::demo::DemoRunner;
-use crate::problems::Problems;
 use crate::sign_in::SignIn;
-use crate::state::AppState;
 use crate::updates::Updates;
+use sorteo_session::chests::Chests;
+use sorteo_session::problems::Problems;
+use sorteo_session::state::AppState;
 
 /// Event: a problem was shown and logged; payload is its message.
 const PROBLEM_LOGGED: &str = "problem-logged";

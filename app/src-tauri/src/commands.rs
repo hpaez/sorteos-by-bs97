@@ -15,14 +15,14 @@ use sorteo_storage::{JsonStore, KeyringVault};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::chat::ChatRunner;
-use crate::chests::{ChestRound, Chests};
 use crate::demo::DemoRunner;
-use crate::participants::{self, Participants};
-use crate::problems::Problem;
-use crate::round::{self, Round};
 use crate::sign_in::{SignIn, SignInCode};
-use crate::state::AppState;
 use crate::updates::{self, NewVersion, Updates};
+use sorteo_session::chests::{ChestRound, Chests};
+use sorteo_session::participants::{self, Participants};
+use sorteo_session::problems::Problem;
+use sorteo_session::round::{self, Round};
+use sorteo_session::state::AppState;
 
 /// Event sent to the window when the language in use changes.
 pub const LANGUAGE_CHANGED: &str = "language-changed";

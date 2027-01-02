@@ -8,6 +8,7 @@ implements a port. Dependencies only point inwards.
 ```
             app (Tauri window + commands)          server/ (Cloudflare Worker)
                          │
+                   sorteo-session                       ← state and what is shown
         ┌────────────────┼─────────────────┐
   sorteo-twitch    sorteo-storage     sorteo-i18n         ← adapters
         └────────────────┼─────────────────┘
@@ -22,6 +23,7 @@ implements a port. Dependencies only point inwards.
 | `sorteo-storage` | Adapter | JSON files in `%AppData%\SorteosByBS97`, token in Windows Credential Manager | `sorteo-core` |
 | `sorteo-twitch` | Adapter | Device code sign-in, token refresh, EventSub and anonymous IRC chat, Helix calls | `sorteo-core` |
 | `sorteo-i18n` | Adapter | Loads `locales/{en,es}/*.ftl` and formats user-facing text | `sorteo-core` |
+| `sorteo-session` | Application | The state holder (`AppState`), the views the window shows (participants, round, chests) and the problem log | `sorteo-core`, `sorteo-i18n`, `sorteo-storage` |
 | `sorteo-app` (`app/src-tauri`) | Composition root | Wires adapters into the engine and exposes Tauri commands and events; the window (`app/src`, Svelte) calls them through `src/lib/api.ts` and reads its labels from the same `locales/` files | everything above |
 | `server/` | Separate deployable | Keeps the client secret, refreshes tokens, posts bot announcements | Twitch only |
 

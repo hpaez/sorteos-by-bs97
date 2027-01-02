@@ -13,8 +13,8 @@ use sorteo_core::update::UpdateError;
 use tauri::AppHandle;
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
-use crate::chests::Chests;
-use crate::state::AppState;
+use sorteo_session::chests::Chests;
+use sorteo_session::state::AppState;
 
 const CHECK_TIMEOUT: Duration = Duration::from_secs(15);
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 CHANGELOG = Path(__file__).parents[2] / "CHANGELOG.md"
 REPO = "https://github.com/hpaez/sorteos-by-bs97"
-INTERNAL = {"Changelog", "CI", "Dependencies", "Docs", "Release", "Server", "Tests", "Tools"}
+INTERNAL = {"Changelog", "CI", "Dependencies", "Docs", "Internal", "Release", "Server", "Tests", "Tools"}
 NUMBER = re.compile(r"\(#(\d+)\)$")
 
 
